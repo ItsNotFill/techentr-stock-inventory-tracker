@@ -20,7 +20,7 @@ Rules:
 
 **Current stage: 6 (Pilot)** (stages 0 to 5 are merged, 18 Nov: the MVP's manual paths are complete; stage 4's offline counting is merged too, 20 Nov. Stage 6's "Before the pilot" block is merged; its other tasks wait for a pilot restaurant (`NEXT_STEPS_FOR_FILIPPO.md`, section 1). Stage 7's four items are merged, 20 and 21 Nov. Still open: stage 5's real-phone install check (section 2); the AI blocks of stages 2, 3 and 5, parked until `ANTHROPIC_API_KEY` exists (section 3); e-mail sending, waiting for the Resend key (section 4). Stage 8 (A/B test of the UX) is built and merged, 7 Dec; its sessions with participants wait for Filippo, section 1)
 
-**Now working on:** stage 9, branch `stage-9-team-demo`: whole-stage review (reviewer agent), then merge to main.
+**Now working on:** stage 9, branch `stage-9-team-demo`: review passed (8 Dec); waiting for Filippo to merge it into `main` (the merge into main is his step), then the live check.
 
 ## Stage 0: Setup
 

@@ -245,3 +245,10 @@ The demo restaurant already holds the worked example from the spec: opening stoc
 - Good to know: an A participant who types a `/today` address by hand reaches the B screens; nothing links there, so in a supervised session it does not happen.
 - Waiting on you: the sessions themselves (section 1 above).
 
+### Stage 9, team demo and receipt photos (2026-12-08)
+
+- Built: Trattoria A and B with ten team logins and three weeks of history (`npm run team:accounts -- <password> [--reset]`, tour in `docs/team-tour.md`); four owner charts on the landing page; "Approve counts" on Version B's Today; import of an end-of-day report from a photo (Import sales → Import from a photo), read on the phone with Tesseract, no AI key needed.
+- Test receipts: print `docs/receipts/receipts-to-print.pdf`, photograph them, and check accuracy with `npx tsx scripts/receipts/accuracy.ts <folder of photos>` (answers in `docs/receipts/answers.md`). On the digital versions it reads 55 of 55 item lines.
+- Checked: 326 tests, typecheck, lint, e2e for the A/B tasks, owner charts and the photo import; reviewer OK.
+- Different from the plan: no Claude API for receipts (DECISIONS 110). The photo reader downloads about 5 MB the first time, so it needs a connection.
+- Live: https://techentr-stock-inventory-tracker.vercel.app once stage 9 is merged into `main`.

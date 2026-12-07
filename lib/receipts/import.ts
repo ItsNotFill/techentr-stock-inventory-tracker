@@ -1,4 +1,5 @@
 import "server-only";
+import Decimal from "decimal.js";
 import { and, eq, gte, inArray, lt, ne, sql } from "drizzle-orm";
 import type { Tx } from "@/lib/db/rls";
 import { menuItems, sales } from "@/lib/db/schema";
@@ -97,7 +98,7 @@ export async function prepareReceiptImport(
     : [];
   const byId = new Map(chosen.map((item) => [item.id, item]));
 
-  const totals = new Map<string, { itemName: string; itemId: string | null; qty: number }>();
+  const totals = new Map<string, { itemName: string; itemId: string | null; qty: Decimal }>();
   for (const line of input.lines) {
     let key: string;
     let itemName: string;
@@ -112,8 +113,8 @@ export async function prepareReceiptImport(
       key = `name:${normalizeName(line.name)}`;
       itemName = line.name.trim();
     }
-    const total = totals.get(key) ?? { itemName, itemId, qty: 0 };
-    total.qty += line.qty;
+    const total = totals.get(key) ?? { itemName, itemId, qty: new Decimal(0) };
+    total.qty = total.qty.plus(line.qty);
     totals.set(key, total);
   }
 
@@ -121,13 +122,13 @@ export async function prepareReceiptImport(
   const soldAt = zonedTimeToUtc({ year, month, day, hour: SOLD_AT_HOUR, minute: 0, second: 0 }, timeZone);
   const orderId = eodOrderId(input.businessDate);
   const rows = [...totals.values()]
-    .filter((total) => total.qty > 0)
+    .filter((total) => total.qty.gt(0))
     .map((total, index) => ({
       rowNumber: index + 1,
       orderId,
       itemName: total.itemName,
       itemId: total.itemId,
-      qty: String(total.qty),
+      qty: total.qty.toFixed(0),
       soldAt,
     }));
   if (rows.length === 0) throw new ImportError("There is nothing to import: no item has a quantity above zero.");

@@ -89,7 +89,8 @@ export async function importReceiptAction(formData: FormData): Promise<ReceiptIm
     refresh();
     return { ok: true, result };
   } catch (error) {
-    await storage.remove([path]);
+    // A failed clean-up must not hide why the import failed.
+    await storage.remove([path]).catch(() => undefined);
     if (error instanceof ImportError || error instanceof LedgerError) return { ok: false, message: error.message };
     throw error;
   }
