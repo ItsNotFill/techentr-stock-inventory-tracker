@@ -1,0 +1,136 @@
+import { and, asc, eq } from "drizzle-orm";
+import type { Tx } from "@/lib/db/rls";
+import { susResponses, uxEvents, type MemberRole } from "@/lib/db/schema";
+import { UX_EXPERIMENT } from "@/lib/experiments/assignments";
+import { listTeam } from "@/lib/team";
+import { SEED_USERS } from "@/scripts/seed/data";
+import { buildAttempts, variantStats, type StatEvent, type VariantStats } from "./stats";
+
+/**
+ * Reports → Experiment (stage 8, DECISIONS.md 105): the location's events and
+ * SUS answers, the stats per variant, and the two CSV exports. Owners only:
+ * RLS shows other members nothing but their own rows.
+ */
+
+export type ResultsOptions = {
+  /** Leave out the seeded demo accounts and the location's owners (who run the sessions). */
+  excludeDemoAndOwners: boolean;
+};
+
+type EventRow = StatEvent & { id: string; screen: string | null; meta: Record<string, string | number | boolean> };
+
+export type ExperimentResults = {
+  stats: VariantStats[];
+  events: EventRow[];
+  /** Participant label per user id: P01, P02, ... in order of their first event. No e-mails leave the app. */
+  labels: Map<string, string>;
+  excludedUsers: number;
+};
+
+const DEMO_EMAILS = new Set(SEED_USERS.map((user) => user.email.toLowerCase()));
+
+/** Users to leave out: demo accounts and owners of this location. Pure, for tests. */
+export function excludedUserIds(team: { userId: string; email: string; role: MemberRole }[]): Set<string> {
+  return new Set(
+    team.filter((member) => member.role === "owner" || DEMO_EMAILS.has(member.email.toLowerCase())).map((member) => member.userId),
+  );
+}
+
+export async function getExperimentResults(tx: Tx, locationId: string, options: ResultsOptions): Promise<ExperimentResults> {
+  const allEvents = await tx
+    .select({
+      id: uxEvents.id,
+      userId: uxEvents.userId,
+      variant: uxEvents.variant,
+      event: uxEvents.event,
+      task: uxEvents.task,
+      screen: uxEvents.screen,
+      meta: uxEvents.meta,
+      createdAt: uxEvents.createdAt,
+    })
+    .from(uxEvents)
+    .where(and(eq(uxEvents.locationId, locationId), eq(uxEvents.experiment, UX_EXPERIMENT)))
+    .orderBy(asc(uxEvents.createdAt));
+  const allSus = await tx
+    .select({ userId: susResponses.userId, variant: susResponses.variant, score: susResponses.score })
+    .from(susResponses)
+    .where(and(eq(susResponses.locationId, locationId), eq(susResponses.experiment, UX_EXPERIMENT)));
+
+  const excluded = options.excludeDemoAndOwners ? excludedUserIds(await listTeam(tx, locationId)) : new Set<string>();
+  const events = allEvents.filter((event) => !excluded.has(event.userId));
+  const sus = allSus.filter((row) => !excluded.has(row.userId)).map((row) => ({ variant: row.variant, score: Number(row.score) }));
+
+  const labels = new Map<string, string>();
+  for (const event of events) {
+    if (!labels.has(event.userId)) labels.set(event.userId, `P${String(labels.size + 1).padStart(2, "0")}`);
+  }
+  const excludedUsers = new Set(allEvents.filter((event) => excluded.has(event.userId)).map((event) => event.userId)).size;
+  return { stats: variantStats(events, sus), events, labels, excludedUsers };
+}
+
+/** One CSV field: quoted when it holds a comma, quote or line break. */
+function csvField(value: string | number | null): string {
+  if (value === null) return "";
+  const text = String(value);
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function csv(rows: (string | number | null)[][]): string {
+  return `${rows.map((row) => row.map(csvField).join(",")).join("\r\n")}\r\n`;
+}
+
+/** Raw events, one per line, with participant labels instead of user ids. */
+export function eventsCsv(results: Pick<ExperimentResults, "events" | "labels">): string {
+  return csv([
+    ["event_id", "created_at", "participant", "variant", "event", "task", "screen", "meta"],
+    ...results.events.map((event) => [
+      event.id,
+      event.createdAt.toISOString(),
+      results.labels.get(event.userId) ?? "",
+      event.variant,
+      event.event,
+      event.task,
+      event.screen,
+      Object.keys(event.meta).length ? JSON.stringify(event.meta) : "",
+    ]),
+  ]);
+}
+
+/** One line per participant and task: attempts, completions, errors and times in seconds. */
+export function participantsCsv(results: Pick<ExperimentResults, "events" | "labels">): string {
+  const attempts = buildAttempts(results.events);
+  const rows = new Map<string, { participant: string; variant: string; task: string; attempts: number; completed: number; errors: number; seconds: number[] }>();
+  for (const attempt of attempts) {
+    const key = `${attempt.userId}|${attempt.task}`;
+    const row = rows.get(key) ?? {
+      participant: results.labels.get(attempt.userId) ?? "",
+      variant: attempt.variant,
+      task: attempt.task,
+      attempts: 0,
+      completed: 0,
+      errors: 0,
+      seconds: [],
+    };
+    row.attempts += 1;
+    row.errors += attempt.errors;
+    if (attempt.outcome === "completed") {
+      row.completed += 1;
+      if (attempt.durationMs !== null) row.seconds.push(attempt.durationMs / 1000);
+    }
+    rows.set(key, row);
+  }
+  const sorted = [...rows.values()].sort((a, b) => a.participant.localeCompare(b.participant) || a.task.localeCompare(b.task));
+  return csv([
+    ["participant", "variant", "task", "attempts", "completed", "errors", "first_completed_seconds", "fastest_seconds"],
+    ...sorted.map((row) => [
+      row.participant,
+      row.variant,
+      row.task,
+      row.attempts,
+      row.completed,
+      row.errors,
+      row.seconds.length ? row.seconds[0].toFixed(1) : null,
+      row.seconds.length ? Math.min(...row.seconds).toFixed(1) : null,
+    ]),
+  ]);
+}

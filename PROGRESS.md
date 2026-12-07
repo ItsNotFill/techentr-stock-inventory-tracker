@@ -20,7 +20,7 @@ Rules:
 
 **Current stage: 6 (Pilot)** (stages 0 to 5 are merged, 18 Nov: the MVP's manual paths are complete; stage 4's offline counting is merged too, 20 Nov. Stage 6's "Before the pilot" block is merged; its other tasks wait for a pilot restaurant (`NEXT_STEPS_FOR_FILIPPO.md`, section 1). Stage 7's four items are merged, 20 and 21 Nov. Still open: stage 5's real-phone install check (section 2); the AI blocks of stages 2, 3 and 5, parked until `ANTHROPIC_API_KEY` exists (section 3); e-mail sending, waiting for the Resend key (section 4). **Now: stage 8 (A/B test of the UX)**, planned 7 Dec in `docs/ab-test/PLAN.md`; Filippo checked the plan and started it on 7 Dec, branch `ab-test-ux`)
 
-**Now working on:** nothing. Task 2.1 (Version B shell, desktop tabs in the top bar per DECISIONS.md 103) is merged; next is 2.2, the Today checklist.
+**Now working on:** stage 8, section 2 screens (Today checklist and guided flows) with `ui-builder`; tracking, Today logic and results logic are on `ab-test-ux` (DECISIONS.md 105).
 
 ## Stage 0: Setup
 
@@ -234,10 +234,10 @@ SPEC.md gives this stage no done check.
 
 3. Event tracking:
 
-- [ ] Table ux_events (id, user_id, location_id, experiment, variant, event, task, screen, created_at, meta jsonb), RLS, inserted via a Server Action, no personal data in meta.
+- [x] Table ux_events (id, user_id, location_id, experiment, variant, event, task, screen, created_at, meta jsonb), RLS, inserted via a Server Action, no personal data in meta.
 - [ ] Events: screen_view, task_started, task_completed, task_error, task_abandoned; in B also step_viewed.
-- [ ] Tasks: import_sales, log_delivery, count_stock (count submitted), find_top_loss (opening the detail of the largest euro loss in the last approved count).
-- [ ] Duration = task_completed minus the latest task_started for that user and task.
+- [x] Tasks: import_sales, log_delivery, count_stock (count submitted), find_top_loss (opening the detail of the largest euro loss in the last approved count).
+- [x] Duration = task_completed minus the latest task_started for that user and task.
 
 4. Results page (owner only, Reports → Experiment, both versions):
 

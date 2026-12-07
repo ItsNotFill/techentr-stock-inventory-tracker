@@ -1,5 +1,6 @@
 "use server";
 
+import { trackCompleted, trackError } from "@/lib/tracking/server";
 import { refresh } from "next/cache";
 import { checkRole } from "@/lib/auth/membership";
 import { MANAGER_ROLES } from "@/lib/auth/roles";
@@ -78,7 +79,7 @@ function parseMap(map: unknown) {
 }
 
 /** Step 1: read the file's columns and propose a mapping. */
-export async function analyzeSalesCsv(csvText: string): Promise<AnalyzeResult> {
+async function analyzeSalesCsvUntracked(csvText: string): Promise<AnalyzeResult> {
   const membership = await checkRole(MANAGER_ROLES);
   if (!membership) return DENIED;
   if (typeof csvText !== "string") return { ok: false, message: "No file was received." };
@@ -104,7 +105,7 @@ export async function analyzeSalesCsv(csvText: string): Promise<AnalyzeResult> {
 }
 
 /** Step 2: validate every row with the chosen mapping and say what an import would do. Writes nothing. */
-export async function previewSalesImport(csvText: string, map: unknown): Promise<PreviewResult> {
+async function previewSalesImportUntracked(csvText: string, map: unknown): Promise<PreviewResult> {
   const membership = await checkRole(MANAGER_ROLES);
   if (!membership) return DENIED;
   if (typeof csvText !== "string") return { ok: false, message: "No file was received." };
@@ -134,7 +135,7 @@ export async function previewSalesImport(csvText: string, map: unknown): Promise
  * written or none are. Orders already imported are skipped. The mapping is
  * remembered for the next file.
  */
-export async function confirmSalesImport(csvText: string, map: unknown, fileName: string): Promise<ConfirmResult> {
+async function confirmSalesImportUntracked(csvText: string, map: unknown, fileName: string): Promise<ConfirmResult> {
   const membership = await checkRole(MANAGER_ROLES);
   if (!membership) return DENIED;
   if (typeof csvText !== "string") return { ok: false, message: "No file was received." };
@@ -182,4 +183,26 @@ export async function undoSalesImport(importId: string): Promise<FormState> {
     if (error instanceof ImportError || error instanceof LedgerError) return formError(error.message);
     throw error;
   }
+}
+
+// A/B test tracking (stage 8, DECISIONS.md 105): the actions above, unchanged,
+// with a task_error when one refuses and task_completed when the import is saved.
+
+export async function analyzeSalesCsv(csvText: string): Promise<AnalyzeResult> {
+  const result = await analyzeSalesCsvUntracked(csvText);
+  if (!result.ok) await trackError("import_sales", "analyze");
+  return result;
+}
+
+export async function previewSalesImport(csvText: string, map: unknown): Promise<PreviewResult> {
+  const result = await previewSalesImportUntracked(csvText, map);
+  if (!result.ok) await trackError("import_sales", "preview");
+  return result;
+}
+
+export async function confirmSalesImport(csvText: string, map: unknown, fileName: string): Promise<ConfirmResult> {
+  const result = await confirmSalesImportUntracked(csvText, map, fileName);
+  if (result.ok) await trackCompleted("import_sales");
+  else await trackError("import_sales", "confirm");
+  return result;
 }

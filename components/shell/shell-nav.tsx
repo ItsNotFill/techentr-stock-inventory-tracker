@@ -1,6 +1,7 @@
 import { getMyVariant } from "@/lib/experiments/current";
 import { AppNav } from "./app-nav";
 import { BNav } from "./b-nav";
+import { TrackScreenViews } from "@/components/tracking/track";
 
 /**
  * Picks the navigation for the user's version of the app in the UX
@@ -17,6 +18,7 @@ export async function ShellNav() {
   const variant = (await getMyVariant()) ?? "A";
   return (
     <div className="contents" data-ux-variant={variant}>
+      <TrackScreenViews />
       {variant === "B" ? <BNav /> : <AppNav />}
     </div>
   );

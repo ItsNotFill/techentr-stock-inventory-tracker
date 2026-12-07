@@ -1,5 +1,6 @@
 "use server";
 
+import { trackCompleted, trackError } from "@/lib/tracking/server";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { checkRole } from "@/lib/auth/membership";
@@ -88,7 +89,7 @@ const tappedAtSchema = z.iso.datetime({ offset: true }).nullable();
  * (the answer was lost on the way) succeeds without saving again
  * (lib/counts `submitFromSheet`).
  */
-export async function submitCountAction(
+async function submitCountActionUntracked(
   sessionId: string,
   entries: unknown,
   approve = false,
@@ -169,4 +170,18 @@ export async function deleteDraftAction(sessionId: string): Promise<FormState> {
   } catch (error) {
     return toFormState(error);
   }
+}
+
+// A/B test tracking (stage 8, DECISIONS.md 105): the action above, unchanged,
+// with task_completed when the count is submitted and task_error when it is refused.
+export async function submitCountAction(
+  sessionId: string,
+  entries: unknown,
+  approve = false,
+  countedAt: string | null = null,
+): Promise<FormState> {
+  const result = await submitCountActionUntracked(sessionId, entries, approve, countedAt);
+  if (result.ok) await trackCompleted("count_stock");
+  else await trackError("count_stock", result.errors ? "invalid" : "refused");
+  return result;
 }

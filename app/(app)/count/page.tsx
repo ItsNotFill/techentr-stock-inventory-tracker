@@ -1,3 +1,4 @@
+import { TrackOnMount } from "@/components/tracking/track";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { RecentCounts, WaitingList } from "@/components/count/count-list";
@@ -37,6 +38,7 @@ async function CountContent() {
   const waiting = counts.filter((count) => count.status === "submitted");
   return (
     <>
+      <TrackOnMount event="task_started" task="count_stock" />
       <PageHeader title="Count" description={DESCRIPTION}>
         <StartCountButton hasDraft={hasDraft} />
       </PageHeader>
