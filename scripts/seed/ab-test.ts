@@ -57,12 +57,13 @@ export async function ensureParticipant(
   supabase: SupabaseClient,
   password: string,
   researcherId: string,
-  participant: { name: string; variant: Variant },
+  participant: { name: string; variant: Variant | null },
   log: (line: string) => void = () => {},
 ): Promise<{ email: string; locationId: string }> {
   const email = participantEmail(participant.name);
   const userId = await ensureSeedUser(db, supabase, email, password);
-  await fixVariant(db, userId, participant.variant);
+  // No variant: the app draws A or B at random on first login, as for real users.
+  if (participant.variant) await fixVariant(db, userId, participant.variant);
   await fixVariant(db, researcherId, "A");
 
   const locationName = `Test ${participant.name}`;
@@ -102,18 +103,25 @@ export async function ensureParticipant(
     missing: AB_MISSING,
     log: (line) => log(`  ${line}`),
   });
-  log(`Participant: ${email} (Version ${participant.variant}), restaurant "${locationName}"`);
+  const version = participant.variant
+    ? `Version ${participant.variant}`
+    : "version drawn at random on first login";
+  log(`Participant: ${email} (${version}), restaurant "${locationName}"`);
   return { email, locationId };
 }
 
-/** The next free name for a variant: testA3 after testA1 and testA2. */
-export async function nextParticipantName(db: SeedDb, variant: Variant): Promise<string> {
+/**
+ * The next free name: testA3 after testA1 and testA2; testP<n> for a
+ * participant whose version is drawn at random.
+ */
+export async function nextParticipantName(db: SeedDb, variant: Variant | null): Promise<string> {
+  const prefix = `test${variant ?? "P"}`;
   const rows = await db.execute<{ email: string }>(
-    sql`select email from auth.users where lower(email) like ${`test${variant.toLowerCase()}%@pizzeria-demo.example.com`}`,
+    sql`select email from auth.users where lower(email) like ${`${prefix.toLowerCase()}%@pizzeria-demo.example.com`}`,
   );
   const numbers = rows
-    .map((row) => new RegExp(`^test${variant}(\\d+)@`, "i").exec(row.email)?.[1])
+    .map((row) => new RegExp(`^${prefix}(\\d+)@`, "i").exec(row.email)?.[1])
     .filter((n): n is string => Boolean(n))
     .map(Number);
-  return `test${variant}${Math.max(0, ...numbers) + 1}`;
+  return `${prefix}${Math.max(0, ...numbers) + 1}`;
 }
