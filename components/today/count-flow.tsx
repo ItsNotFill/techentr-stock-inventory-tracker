@@ -3,10 +3,11 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useId, useMemo, useState, useTransition } from "react";
+import { useId, useMemo, useState } from "react";
 import { saveCountAction, startCountAction, submitCountAction } from "@/app/(app)/count/actions";
 import { EmptyState } from "@/components/empty-state";
 import { FlowDone, FlowShell, type FlowError, type FlowStep } from "@/components/flow/flow-shell";
+import { useBusy } from "@/components/flow/use-busy";
 import { groupByArea } from "@/components/stock-entry/entry";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -16,6 +17,7 @@ import { DISPLAY_UNITS, formatQty, packsToBase, parseQuantityInput, toDbQty } fr
 import { cn } from "@/lib/utils";
 
 const ROUTE = "/today/count";
+const NO_AREA = "No area";
 
 /** What was typed for one ingredient: whole packs and loose amount in the base unit. */
 type Typed = { packs: string; packId: string; loose: string };
@@ -57,13 +59,29 @@ function totalOf(option: EntryOption, typed: Typed): Total {
 export function CountStockFlow({ options, draft }: { options: EntryOption[]; draft: Draft }) {
   const uid = useId();
   const pathname = usePathname();
-  const ordered = useMemo(() => groupByArea(options).flatMap(([area, items]) => items.map((item) => ({ item, area }))), [options]);
+  const everything = useMemo(
+    () => groupByArea(options).flatMap(([area, items]) => items.map((item) => ({ item, area: area === "Other" ? NO_AREA : area }))),
+    [options],
+  );
+  const areas = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const { area } of everything) counts.set(area, (counts.get(area) ?? 0) + 1);
+    return [...counts.entries()];
+  }, [everything]);
+  // "" = everything. Chosen on the Start step; the item steps and the review cover only this area.
+  const [chosenArea, setChosenArea] = useState("");
+  const ordered = useMemo(() => (chosenArea === "" ? everything : everything.filter(({ area }) => area === chosenArea)), [everything, chosenArea]);
   const total = ordered.length;
+  const groups = useMemo(() => {
+    const map = new Map<string, EntryOption[]>();
+    for (const { item, area } of ordered) map.set(area, [...(map.get(area) ?? []), item]);
+    return [...map.entries()];
+  }, [ordered]);
 
   const [step, setStep] = useState(0);
   const [typed, setTyped] = useState<Record<string, Typed>>(() =>
     Object.fromEntries(
-      ordered.map(({ item }) => {
+      everything.map(({ item }) => {
         const base = emptyTyped(item);
         const saved = draft?.counted[item.id];
         return [item.id, saved === undefined ? base : { ...base, loose: parseQuantityInput(saved)?.toFixed() ?? "" }];
@@ -77,7 +95,8 @@ export function CountStockFlow({ options, draft }: { options: EntryOption[]; dra
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<FlowError | null>(null);
   const [done, setDone] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [busy, run] = useBusy();
+  const pending = busy !== null;
 
   const steps = useMemo<FlowStep[]>(
     () => [
@@ -96,7 +115,8 @@ export function CountStockFlow({ options, draft }: { options: EntryOption[]; dra
     setDone(null);
     setStep(0);
     setSessionId(null);
-    setTyped(Object.fromEntries(ordered.map(({ item }) => [item.id, emptyTyped(item)])));
+    setTyped(Object.fromEntries(everything.map(({ item }) => [item.id, emptyTyped(item)])));
+    setChosenArea("");
     setSaved({});
     setClientId(crypto.randomUUID());
     setNote(null);
@@ -105,7 +125,7 @@ export function CountStockFlow({ options, draft }: { options: EntryOption[]; dra
 
   if (done) return <FlowDone summary={done} />;
 
-  if (total === 0) {
+  if (everything.length === 0) {
     return (
       <div className="mx-auto w-full max-w-2xl">
         <EmptyState title="There are no ingredients to count yet" description="Add the ingredients first, then count them.">
@@ -143,7 +163,7 @@ export function CountStockFlow({ options, draft }: { options: EntryOption[]; dra
       setNote(null);
       return after();
     }
-    startTransition(async () => {
+    run("Saving…", async () => {
       try {
         const response = await saveCountAction(sessionId, [{ ingredientId: option.id, amount, unit: unit(option) }]);
         if (!response.ok) {
@@ -161,7 +181,7 @@ export function CountStockFlow({ options, draft }: { options: EntryOption[]; dra
 
   function start() {
     if (sessionId) return setStep(1);
-    startTransition(async () => {
+    run("Starting…", async () => {
       try {
         const response = await startCountAction(clientId);
         if (!response.ok || !response.id) return fail("refused", response.message ?? "Could not start the count.", false);
@@ -175,9 +195,9 @@ export function CountStockFlow({ options, draft }: { options: EntryOption[]; dra
 
   function submit() {
     if (!sessionId) return;
-    const entries = ordered.map(({ item }) => ({ ingredientId: item.id, amount: countedQty(item) ?? "", unit: unit(item) }));
+    const entries = everything.map(({ item }) => ({ ingredientId: item.id, amount: countedQty(item) ?? "", unit: unit(item) }));
     const countedNow = countedNumber;
-    startTransition(async () => {
+    run("Submitting…", async () => {
       try {
         const response = await submitCountAction(sessionId, entries);
         if (!response.ok) {
@@ -227,18 +247,38 @@ export function CountStockFlow({ options, draft }: { options: EntryOption[]; dra
       onNext={next}
       nextLabel={step === 0 ? (draft || sessionId ? "Continue counting" : "Start counting") : step === reviewStep ? "Submit count" : step === total ? "Review" : "Next"}
       pending={pending}
+      pendingLabel={busy ?? undefined}
       error={error}
     >
       {step === 0 ? (
-        <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 shadow-sm">
-          <p className="text-base text-foreground">
-            You will see each ingredient on its own screen, area by area. Count what is really there. You will not see what the system expects.
-          </p>
-          <p className="text-sm text-muted-foreground tabular-nums">
-            {total} {total === 1 ? "item" : "items"} to count.
-            {countedNumber > 0 ? ` You already counted ${countedNumber}: your count in progress is kept.` : ""}
-          </p>
-        </div>
+        <>
+          <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 shadow-sm">
+            <p className="text-base text-foreground">
+              You will see each ingredient on its own screen. Count what is really there. You will not see what the system expects.
+            </p>
+            {countedNumber > 0 ? (
+              <p className="text-sm text-muted-foreground tabular-nums">You already counted {countedNumber}: your count in progress is kept.</p>
+            ) : null}
+          </div>
+          <div role="radiogroup" aria-label="Which area are you counting?" className="flex flex-col gap-2">
+            <h2 className="text-base font-semibold text-foreground">Which area are you counting?</h2>
+            {[["", "Everything", everything.length] as const, ...areas.map(([area, count]) => [area, area, count] as const)].map(([value, label, count]) => (
+              <button
+                key={value || "everything"}
+                type="button"
+                role="radio"
+                aria-checked={chosenArea === value}
+                className={choiceClass(chosenArea === value)}
+                onClick={() => setChosenArea(value)}
+              >
+                <span>
+                  {label} <span className="font-normal text-muted-foreground tabular-nums">({count} {count === 1 ? "item" : "items"})</span>
+                </span>
+                {chosenArea === value ? <Check className="size-5 text-primary" aria-hidden /> : null}
+              </button>
+            ))}
+          </div>
+        </>
       ) : null}
 
       {option && typedNow ? (
@@ -318,7 +358,7 @@ export function CountStockFlow({ options, draft }: { options: EntryOption[]; dra
           <p className="text-base font-medium text-foreground tabular-nums" aria-live="polite">
             {countedNumber} of {total} counted
           </p>
-          {groupByArea(options).map(([area, items]) => (
+          {groups.map(([area, items]) => (
             <section key={area} className="flex flex-col gap-2">
               <h2 className="text-base font-semibold text-foreground">{area}</h2>
               <ul className="flex flex-col gap-2">

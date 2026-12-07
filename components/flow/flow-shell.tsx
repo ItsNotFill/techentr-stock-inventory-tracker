@@ -48,6 +48,7 @@ export function FlowShell({
   nextLabel = "Next",
   nextDisabled = false,
   pending = false,
+  pendingLabel = "Saving…",
   hideNext = false,
   error,
   children,
@@ -64,6 +65,8 @@ export function FlowShell({
   nextLabel?: string;
   nextDisabled?: boolean;
   pending?: boolean;
+  /** What the Next button says while working ("Checking…", "Importing…"). */
+  pendingLabel?: string;
   hideNext?: boolean;
   /** A new object each time a step shows a message, so every message is counted. */
   error?: FlowError | null;
@@ -145,7 +148,7 @@ export function FlowShell({
           </Button>
           {hideNext ? null : (
             <Button type="button" className="h-14 flex-[2] text-base" onClick={onNext} disabled={nextDisabled || pending}>
-              {pending ? "Saving…" : nextLabel}
+              {pending ? pendingLabel : nextLabel}
               {pending ? null : <ArrowRight aria-hidden />}
             </Button>
           )}

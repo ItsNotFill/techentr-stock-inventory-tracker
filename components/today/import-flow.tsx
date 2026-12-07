@@ -1,8 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useId, useState, useTransition } from "react";
+import { useId, useState } from "react";
 import { analyzeSalesCsv, confirmSalesImport, previewSalesImport } from "@/app/(app)/import/actions";
+import { useBusy } from "@/components/flow/use-busy";
 import { FileDropZone } from "@/components/file-drop-zone";
 import { FlowDone, FlowShell, type FlowError, type FlowStep } from "@/components/flow/flow-shell";
 import { formatDateTime, plural } from "@/components/import/format";
@@ -37,7 +38,8 @@ const SUMMARY_FIELDS = COLUMN_FIELDS.filter((field) => field.required || field.k
 export function ImportSalesFlow({ timeZone }: { timeZone: string }) {
   const uid = useId();
   const pathname = usePathname();
-  const [pending, startTransition] = useTransition();
+  const [busy, run] = useBusy();
+  const pending = busy !== null;
   const [step, setStep] = useState(0);
   const [csvText, setCsvText] = useState("");
   const [fileName, setFileName] = useState("");
@@ -71,7 +73,7 @@ export function ImportSalesFlow({ timeZone }: { timeZone: string }) {
     if (!file) return;
     setError(null);
     if (file.size > MAX_CSV_BYTES) return fail("file_too_large", TOO_LARGE);
-    startTransition(async () => {
+    run("Reading…", async () => {
       let text: string;
       try {
         text = await file.text();
@@ -98,7 +100,7 @@ export function ImportSalesFlow({ timeZone }: { timeZone: string }) {
   function checkFile() {
     if (!choice) return;
     setError(null);
-    startTransition(async () => {
+    run("Checking…", async () => {
       try {
         const response = await previewSalesImport(csvText, toColumnMap(choice));
         if (!response.ok) {
@@ -117,7 +119,7 @@ export function ImportSalesFlow({ timeZone }: { timeZone: string }) {
   function confirm() {
     if (!choice) return;
     setError(null);
-    startTransition(async () => {
+    run("Importing…", async () => {
       try {
         const response = await confirmSalesImport(csvText, toColumnMap(choice), fileName);
         if (!response.ok) return fail("refused", response.message, true);
@@ -159,6 +161,7 @@ export function ImportSalesFlow({ timeZone }: { timeZone: string }) {
       nextDisabled={step === 2 && newOrders === 0}
       hideNext={step === 0}
       pending={pending}
+      pendingLabel={busy ?? undefined}
       error={error}
     >
       {step === 0 ? (

@@ -2,8 +2,10 @@
 
 import { Check, PackagePlus, Plus, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useId, useMemo, useRef, useState, useTransition } from "react";
+import { usePathname } from "next/navigation";
+import { useId, useMemo, useState } from "react";
 import { logDeliveryAction } from "@/app/(app)/deliveries/actions";
+import { useBusy } from "@/components/flow/use-busy";
 import { EmptyState } from "@/components/empty-state";
 import { FlowDone, FlowShell, type FlowError, type FlowStep } from "@/components/flow/flow-shell";
 import { defaultUnit, equivalent, type EntryValue } from "@/components/stock-entry/entry";
@@ -42,9 +44,11 @@ export function DeliveryFlow({ options, canManage }: { options: EntryOption[]; c
   const [supplierName, setSupplierName] = useState("");
   const [error, setError] = useState<FlowError | null>(null);
   const [done, setDone] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [busy, run] = useBusy();
+  const pending = busy !== null;
   // Made once per delivery: a retry after a refusal reuses it, so it stays one delivery.
-  const clientId = useRef<string | null>(null);
+  const [clientId, setClientId] = useState(() => crypto.randomUUID());
+  const pathname = usePathname();
 
   const byId = useMemo(() => new Map(options.map((option) => [option.id, option])), [options]);
   const matches = useMemo(() => {
@@ -52,6 +56,18 @@ export function DeliveryFlow({ options, canManage }: { options: EntryOption[]; c
     return options.filter((option) => option.name.toLowerCase().includes(query));
   }, [options, search]);
   const ingredient = byId.get(draft.ingredientId);
+
+  // Earlier screens stay mounted: once finished and left, start fresh for the next visit.
+  if (done && pathname !== "/today/delivery") {
+    setDone(null);
+    setStep(0);
+    setDraft(EMPTY);
+    setLines([]);
+    setSearch("");
+    setSupplierName("");
+    setError(null);
+    setClientId(crypto.randomUUID());
+  }
 
   if (done) return <FlowDone summary={done} />;
 
@@ -110,16 +126,15 @@ export function DeliveryFlow({ options, canManage }: { options: EntryOption[]; c
   }
 
   function finish() {
-    clientId.current ??= crypto.randomUUID();
     const input = {
-      clientId: clientId.current,
+      clientId,
       supplierName,
       deliveredAt: "",
       lines: lines.map(({ ingredientId, amount, unit }) => ({ ingredientId, amount, unit })),
     };
     const checked = deliveryInputSchema.safeParse(input);
     if (!checked.success) return fail("invalid_delivery", checked.error.issues[0].message);
-    startTransition(async () => {
+    run("Saving…", async () => {
       try {
         const result = await logDeliveryAction(input);
         if (result.ok) setDone(result.message ?? "Delivery logged.");
