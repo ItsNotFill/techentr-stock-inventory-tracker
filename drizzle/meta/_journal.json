@@ -148,6 +148,13 @@
       "when": 1796658624836,
       "tag": "0020_ux_events_sus_and_daily_marks",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796685965202,
+      "tag": "0021_photos_bucket",
+      "breakpoints": true
     }
   ]
 }
