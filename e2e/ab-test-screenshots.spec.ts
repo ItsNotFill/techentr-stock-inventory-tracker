@@ -3,8 +3,10 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { approveCount, saveCountEntries, startCount, submitCount } from "../lib/counts";
-import { addPackSize, createIngredient } from "../lib/ingredients";
+import { addPackSize, createIngredient, listEntryOptions } from "../lib/ingredients";
+import { createMenuItem, saveRecipe } from "../lib/menu";
 import { packSizeFormSchema, ingredientFormSchema } from "../lib/validation/ingredients";
+import { menuItemFormSchema, recipeInputSchema } from "../lib/validation/menu";
 import { runAsUser } from "../lib/db/rls";
 import {
   createTestDb,
@@ -172,5 +174,89 @@ for (const [name, viewport] of Object.entries(VIEWPORTS) as [keyof typeof VIEWPO
     await page.getByRole("link", { name: "Back to Today" }).click();
     await expect(page.getByText("2 of 4 done")).toBeVisible();
     await shot("today-3-after", true);
+  });
+
+  test(`version B import and count flows on ${name}`, async ({ browser }) => {
+    // Two menu items have recipes; the other items in the file need one.
+    await runAsUser(testDb.db, owner.id, async (tx) => {
+      const options = await listEntryOptions(tx, restaurant.locationId);
+      const mozzarella = options.find((option) => option.name === "Mozzarella")!;
+      const flour = options.find((option) => option.name === "Flour tipo 00")!;
+      for (const [posName, ingredientId, amount] of [["Margherita", mozzarella.id, "120"], ["Diavola", flour.id, "200"]] as const) {
+        const itemId = await createMenuItem(tx, restaurant.locationId, menuItemFormSchema.parse({ posName, posItemId: "", displayName: "", kind: "item", category: "", price: "" }));
+        await saveRecipe(tx, restaurant.locationId, owner.id, itemId, recipeInputSchema.parse([{ ingredientId, amount, unit: "g" }]));
+      }
+    });
+    const page = await openPage(browser, name);
+    const shot = async (label: string, fullPage = false) => {
+      await page.waitForLoadState("networkidle");
+      await page.waitForTimeout(500);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      await page.screenshot({ path: path.join(OUT!, `b-${name}-${label}.png`), fullPage });
+    };
+
+    // Import sales.
+    await page.goto("/today/import");
+    await expect(page.getByRole("heading", { name: "Choose the sales file" })).toBeVisible();
+    await shot("import-1-file");
+    await page.waitForTimeout(1500);
+    await page.locator("input[type=file]").last().setInputFiles(path.join(process.cwd(), "scripts/seed/sample-sales-day2.csv"));
+    await expect(page.getByRole("heading", { name: "Check the columns" })).toBeVisible();
+    await shot("import-2-columns", true);
+    await page.getByRole("button", { name: "Change the columns" }).click();
+    await shot("import-2b-change-columns", true);
+    await page.getByRole("button", { name: "Check the file" }).click();
+    await expect(page.getByRole("heading", { name: "Ready to import?" })).toBeVisible();
+    await expect(page.getByText("Needs recipe").first()).toBeVisible();
+    await shot("import-3-confirm", true);
+    await page.getByRole("button", { name: /^Import [0-9]+ orders?$/ }).click();
+    await expect(page.getByRole("heading", { name: "All done" })).toBeVisible();
+    await shot("import-4-done");
+    await page.getByRole("link", { name: "Back to Today" }).click();
+    await expect(page.getByText(/of 4 done/)).toBeVisible();
+
+    // Importing the same file again: nothing new.
+    await page.goto("/today/import");
+    await expect(page.getByRole("heading", { name: "Choose the sales file" })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(1500);
+    await page.locator("input[type=file]").last().setInputFiles(path.join(process.cwd(), "scripts/seed/sample-sales-day2.csv"));
+    await page.getByRole("button", { name: "Check the file" }).click();
+    await expect(page.getByText("Everything in this file was already imported.")).toBeVisible();
+    await shot("import-5-nothing-new");
+
+    // Count stock.
+    await page.goto("/today/count");
+    await expect(page.getByRole("heading", { name: "Count stock", level: 1 })).toBeVisible();
+    await shot("count-1-start");
+    await page.getByRole("button", { name: "Start counting" }).click();
+    await expect(page.getByText("Item 1 of 3")).toBeVisible();
+    await shot("count-2-first-item");
+    await page.getByRole("textbox", { name: /Full packs/ }).fill("1");
+    await expect(page.getByText("= 25,000 g")).toBeVisible();
+    await page.getByRole("button", { name: "Next" }).click();
+    await expect(page.getByText("Item 2 of 3")).toBeVisible();
+    await expect(page.getByText("Saved Flour tipo 00")).toBeVisible();
+    await page.getByRole("button", { name: "Skip for now" }).click();
+    await expect(page.getByText("Item 3 of 3")).toBeVisible();
+    await page.getByRole("textbox", { name: /Full packs/ }).fill("2");
+    await page.getByRole("textbox", { name: /Loose, in g/ }).fill("300");
+    await expect(page.getByText("= 4,300 g")).toBeVisible();
+    await shot("count-3-packs-and-loose");
+    await page.getByRole("button", { name: "Review" }).click();
+    await expect(page.getByRole("heading", { name: "Check your count" })).toBeVisible();
+    await expect(page.getByText("Not counted")).toBeVisible();
+    await shot("count-4-review", true);
+    // Go back to the skipped item from the review.
+    await page.getByRole("button", { name: /Basil/ }).click();
+    await expect(page.getByText("Item 2 of 3")).toBeVisible();
+    await page.getByRole("textbox", { name: /Full packs/ }).fill("1");
+    await page.getByRole("button", { name: "Next" }).click();
+    await expect(page.getByText("Item 3 of 3")).toBeVisible();
+    await page.getByRole("button", { name: "Review" }).click();
+    await expect(page.getByText("3 of 3 counted")).toBeVisible();
+    await page.getByRole("button", { name: "Submit count" }).click();
+    await expect(page.getByRole("heading", { name: "All done" })).toBeVisible();
+    await shot("count-5-done");
   });
 }
