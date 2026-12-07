@@ -20,7 +20,7 @@ Rules:
 
 **Current stage: 6 (Pilot)** (stages 0 to 5 are merged, 18 Nov: the MVP's manual paths are complete; stage 4's offline counting is merged too, 20 Nov. Stage 6's "Before the pilot" block is merged; its other tasks wait for a pilot restaurant (`NEXT_STEPS_FOR_FILIPPO.md`, section 1). Stage 7's four items are merged, 20 and 21 Nov. Still open: stage 5's real-phone install check (section 2); the AI blocks of stages 2, 3 and 5, parked until `ANTHROPIC_API_KEY` exists (section 3); e-mail sending, waiting for the Resend key (section 4). Stage 8 (A/B test of the UX) is built and merged, 7 Dec; its sessions with participants wait for Filippo, section 1)
 
-**Now working on:** stage 9, branch `stage-9-team-demo`. Main agent: rich team demo data (`scripts/team-accounts.ts`). `ui-builder`: owner charts (worktree `C:/Users/iceph/stoq-worktrees/owner-charts`, branch `ui-owner-charts`).
+**Now working on:** stage 9, branch `stage-9-team-demo`: tour sheet for teammates, then the ten test receipts and receipt reading (main agent).
 
 ## Stage 0: Setup
 
@@ -270,7 +270,7 @@ Planned 7 Dec with Filippo. Teammates should be able to try every part of the ap
 - [x] Team logins: Trattoria A (Version A) and Trattoria B (Version B), `npm run team:accounts -- <password>`.
 - [x] Team demo data: per restaurant an owner, a manager and three staff; three weeks of daily sales, deliveries and waste by different staff, weekly approved counts; a count waiting for approval and one in progress; suppliers with a received and an open purchase order; prep recipes (tomato sauce, pizza dough) in the pizza recipes; a reset option. A/B participant restaurants stay unchanged. Done 8 Dec: `scripts/seed/team-history.ts`, run by `npm run team:accounts -- <password> [--reset]`.
 - [ ] Tour sheet for teammates (both versions, each role).
-- [ ] Owner charts on the owner's landing page (Dashboard in A, Today in B; managers and staff unchanged, so the A/B test is not affected): sales and food cost per week, unexplained usage per count, waste per week by reason, purchases against ingredient cost of sales.
+- [x] Owner charts on the owner's landing page (Dashboard in A, Today in B; managers and staff unchanged, so the A/B test is not affected): sales and food cost per week, unexplained usage per count, waste per week by reason, purchases against ingredient cost of sales.
 - [ ] Ten printable test receipts (end-of-day reports in four made-up till layouts, with awkward cases and a totals-only one) with an answer key each.
 - [ ] Receipt reading: Tesseract in the browser with image clean-up, line parser, fuzzy match to menu items; accuracy check against the ten receipts.
 - [ ] Review screen: photo beside the lines read, editable quantities and items, business date, warning when sales exist for that date; confirm imports like a CSV import (depletion, undo).
