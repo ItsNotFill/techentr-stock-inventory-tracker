@@ -1,3 +1,4 @@
+import { TrackOnMount } from "@/components/tracking/track";
 import { ClipboardList, TrendingDown } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -17,6 +18,7 @@ export const metadata: Metadata = { title: "Unexplained usage" };
 export default function UnexplainedUsagePage() {
   return (
     <>
+      <TrackOnMount event="task_started" task="find_top_loss" />
       <PageHeader
         title="Unexplained usage"
         description="What was counted compared with what sales, deliveries and waste say should be on the shelf. A minus means more was used than the app can explain."

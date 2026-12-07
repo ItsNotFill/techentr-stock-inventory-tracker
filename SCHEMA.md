@@ -507,6 +507,71 @@ DECISIONS.md 99. Enum `email_kind`: `weekly_summary`, `low_stock`.
 
 Unique: `(location_id, kind, period)`, so a cron job that runs twice sends once (a run claims its row before sending; a skipped, failed or stalled row of the same period can be claimed again). Index: `(location_id, kind, created_at)`. Members read it (Settings shows the last send). The app role has `SELECT` only: the cron jobs write it through the admin connection, which they use for nothing else but listing each location's recipients.
 
+### A/B test of the UX (stage 8)
+
+DECISIONS.md 100 and 101. Plan: `docs/ab-test/PLAN.md`.
+
+#### `experiment_assignments`
+
+Which version of the app a user sees. Per user, not per location: someone in two restaurants sees one version.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `user_id` | uuid, not null, FK `auth.users.id` on delete cascade | |
+| `experiment` | text, not null | `ux-v1` |
+| `variant` | text, not null, check in `A`, `B` | |
+| `source` | text, not null, default `random`, check in `random`, `override` | `override`: set by an owner or by the seed script |
+| `assigned_at` | timestamptz, default now | |
+
+PK: `(user_id, experiment)`. Not a tenant table, so the policies look at the user instead of a `location_id`. A user reads their own row and inserts it with `source = 'random'` (the draw on their first visit; `ON CONFLICT DO NOTHING`, so two tabs at once keep the first draw). An owner reads, inserts, updates and deletes (resets) the rows of anyone who belongs to a location they own. Nobody else sees a row.
+
+#### `ux_events`
+
+What testers do, for the results (DECISIONS.md 105). Append-only for the app role.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | uuid PK | |
+| `user_id` | uuid, not null, FK `auth.users.id` on delete cascade | |
+| `location_id` | uuid, not null, FK `locations.id` on delete cascade | |
+| `experiment` | text, not null | `ux-v1` |
+| `variant` | text, not null, check in `A`, `B` | set by the server |
+| `event` | text, not null, check in `screen_view`, `task_started`, `task_completed`, `task_error`, `task_abandoned`, `step_viewed` | |
+| `task` | text, nullable, check in `import_sales`, `log_delivery`, `count_stock`, `find_top_loss` | |
+| `screen` | text, nullable | the route, ids replaced by `[id]` |
+| `meta` | jsonb, not null, default `{}` | step numbers, error codes; never personal data |
+| `created_at` | timestamptz, default now | |
+
+Indexes: `(location_id, experiment, created_at)`, `(user_id, task, created_at)`. A member inserts their own rows in their own location; reads: their own rows, and owners every row of their location. `SELECT, INSERT` only.
+
+#### `sus_responses`
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `user_id` | uuid, not null, FK `auth.users.id` on delete cascade | |
+| `experiment` | text, not null | |
+| `location_id` | uuid, not null, FK `locations.id` on delete cascade | where it was answered |
+| `variant` | text, not null, check in `A`, `B` | |
+| `answers` | integer[], not null | ten answers from 1 to 5 (check) |
+| `score` | numeric(5,1), not null, check 0 to 100 | System Usability Scale score |
+| `created_at` | timestamptz, default now | |
+
+PK `(user_id, experiment)`; answering again replaces the row (own update). Reads: own row, and owners of the location.
+
+#### `daily_job_marks`
+
+Version B's Today ticks that leave no other trace: "No delivery today" and "Losses checked".
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `location_id` | uuid, not null, FK `locations.id` on delete cascade | |
+| `day` | date, not null | the location's local day |
+| `job` | text, not null, check in `no_delivery`, `losses_checked` | |
+| `user_id` | uuid, not null, FK `auth.users.id` on delete cascade | who marked it |
+| `created_at` | timestamptz, default now | the tick's time |
+
+PK `(location_id, day, job)`. Members read, mark (as themselves) and unmark.
+
 ## Ledger rules
 
 All of this lives in `lib/ledger` and the undo function. No other code writes to `stock_movements`.

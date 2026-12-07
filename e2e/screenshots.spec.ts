@@ -14,11 +14,13 @@ import {
   createTestUser,
   deleteTestRestaurants,
   deleteTestUser,
+  fixTestVariant,
   type TestDb,
   type TestRestaurant,
   type TestUser,
 } from "../tests/helpers/db";
 import { randomUUID } from "node:crypto";
+import { sql } from "drizzle-orm";
 
 /**
  * Screenshots of every screen, desktop and phone, for design reviews.
@@ -113,6 +115,12 @@ let submittedCountId: string;
 test.beforeAll(async () => {
   // A throwaway restaurant with one submitted count, for the manager's review screen.
   testDb = createTestDb();
+  // These screenshots show Version A. The demo accounts are fixed to A by the seed
+  // (DECISIONS.md 104); set it again in case someone switched one in Settings.
+  for (const user of SEED_USERS) {
+    const [row] = await testDb.db.execute<{ id: string }>(sql`select id from auth.users where lower(email) = ${user.email} limit 1`);
+    if (row) await fixTestVariant(row.id, "A");
+  }
   [reviewOwner, reviewStaff] = await Promise.all([createTestUser("shots-owner"), createTestUser("shots-staff")]);
   reviewRestaurant = await createTestRestaurant(testDb.db, reviewOwner, "Trattoria Review");
   await addTestMember(testDb.db, reviewRestaurant, reviewStaff, "staff");

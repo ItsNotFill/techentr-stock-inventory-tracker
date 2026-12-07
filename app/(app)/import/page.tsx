@@ -1,3 +1,4 @@
+import { TrackOnMount } from "@/components/tracking/track";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ImportFlow } from "@/components/import/import-flow";
@@ -14,6 +15,7 @@ export const metadata: Metadata = { title: "Import sales" };
 export default function ImportPage() {
   return (
     <>
+      <TrackOnMount event="task_started" task="import_sales" />
       <PageHeader
         title="Import sales"
         description="Upload a sales export from your POS. Each sale then uses stock through its recipe."

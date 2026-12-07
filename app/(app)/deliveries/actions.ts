@@ -1,5 +1,6 @@
 "use server";
 
+import { trackCompleted, trackError } from "@/lib/tracking/server";
 import { refresh } from "next/cache";
 import { checkRole } from "@/lib/auth/membership";
 import { ALL_ROLES } from "@/lib/auth/roles";
@@ -28,7 +29,7 @@ import { deliveryInputSchema } from "@/lib/validation/stock-entry";
  * Field errors come back as `errors["deliveredAt"]`, `errors["lines"]` or
  * `errors["lines.<index>.<ingredientId|amount|unit>"]`.
  */
-export async function logDeliveryAction(input: unknown): Promise<FormState & { deliveryId?: string }> {
+async function logDeliveryActionUntracked(input: unknown): Promise<FormState & { deliveryId?: string }> {
   const membership = await checkRole(ALL_ROLES);
   if (!membership) return PERMISSION_DENIED;
   const parsed = deliveryInputSchema.safeParse(input);
@@ -68,4 +69,13 @@ export async function logDeliveryAction(input: unknown): Promise<FormState & { d
     if (isUniqueViolation(error)) return formError("This delivery was already logged. Reload the page to see it.");
     throw error;
   }
+}
+
+// A/B test tracking (stage 8, DECISIONS.md 105): the action above, unchanged,
+// with task_completed when the delivery is saved and task_error when it is refused.
+export async function logDeliveryAction(input: unknown): Promise<FormState & { deliveryId?: string }> {
+  const result = await logDeliveryActionUntracked(input);
+  if (result.ok) await trackCompleted("log_delivery");
+  else await trackError("log_delivery", result.errors ? "invalid" : "refused");
+  return result;
 }

@@ -1,3 +1,4 @@
+import { TrackIngredientOpened } from "@/components/tracking/track";
 import type { Metadata } from "next";
 import { History } from "lucide-react";
 import Link from "next/link";
@@ -87,6 +88,7 @@ async function EditIngredientContent({ params }: { params: PageProps<"/ingredien
 
   return (
     <>
+      <TrackIngredientOpened ingredientId={ingredient.id} />
       <PageHeader
         title={ingredient.name}
         description={DESCRIPTION}

@@ -6,7 +6,8 @@ import postgres from "postgres";
 import { createRestaurantForUser } from "@/lib/auth/bootstrap";
 import type { Database } from "@/lib/db/rls";
 import * as schema from "@/lib/db/schema";
-import type { MemberRole } from "@/lib/db/schema";
+import type { MemberRole, Variant } from "@/lib/db/schema";
+import { UX_EXPERIMENT } from "@/lib/experiments/assignments";
 
 /** Integration tests need the database and the Supabase secret key. */
 export const hasDatabase = Boolean(
@@ -29,8 +30,13 @@ function supabaseAdmin() {
 
 export type TestUser = { id: string; email: string; password: string };
 
-/** Creates a confirmed Supabase Auth user with a throwaway address. No e-mail is sent. */
-export async function createTestUser(label: string): Promise<TestUser> {
+/**
+ * Creates a confirmed Supabase Auth user with a throwaway address. No e-mail is sent.
+ * The user is fixed to Version A of the UX experiment unless `variant` says otherwise
+ * (null: no assignment, so the first visit draws at random), so tests written for the
+ * usual app never land in Version B by chance (DECISIONS.md 104).
+ */
+export async function createTestUser(label: string, options: { variant?: Variant | null } = {}): Promise<TestUser> {
   const email = `test-${label}-${randomUUID()}@example.com`;
   const password = randomUUID();
   const { data, error } = await supabaseAdmin().auth.admin.createUser({
@@ -41,7 +47,25 @@ export async function createTestUser(label: string): Promise<TestUser> {
   if (error || !data.user) {
     throw new Error(`Could not create test user: ${error?.message}`);
   }
+  const variant = options.variant === undefined ? "A" : options.variant;
+  if (variant) await fixTestVariant(data.user.id, variant);
   return { id: data.user.id, email, password };
+}
+
+/** Sets a user's UX variant through the admin connection (bypasses RLS). Tests and specs only. */
+export async function fixTestVariant(userId: string, variant: Variant): Promise<void> {
+  const testDb = createTestDb();
+  try {
+    await testDb.db
+      .insert(schema.experimentAssignments)
+      .values({ userId, experiment: UX_EXPERIMENT, variant, source: "override" })
+      .onConflictDoUpdate({
+        target: [schema.experimentAssignments.userId, schema.experimentAssignments.experiment],
+        set: { variant, source: "override" },
+      });
+  } finally {
+    await testDb.close();
+  }
 }
 
 export async function deleteTestUser(user: Pick<TestUser, "id"> | undefined): Promise<void> {

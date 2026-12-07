@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { CardsSkeleton } from "@/components/page-skeleton";
 import { AddMemberForm } from "@/components/settings/add-member-form";
 import { EmailCard, type LastRun } from "@/components/settings/email-card";
+import { ExperimentCard, type ExperimentRow } from "@/components/settings/experiment-card";
 import { LocationsCard } from "@/components/settings/locations-card";
 import { RestaurantForm } from "@/components/settings/restaurant-form";
 import { TeamList, type TeamRow } from "@/components/settings/team-list";
@@ -12,6 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { getMyLocations, requireRole } from "@/lib/auth/membership";
 import { OWNER_ROLES } from "@/lib/auth/roles";
 import { withUser } from "@/lib/db/client";
+import { listAssignments } from "@/lib/experiments/assignments";
 import { emailConfigured } from "@/lib/email/send";
 import { getEmailSettings } from "@/lib/email/settings";
 import { getRestaurantDetails, listTeam } from "@/lib/team";
@@ -31,11 +33,18 @@ export default function SettingsPage() {
 
 async function SettingsContent() {
   const membership = await requireRole(OWNER_ROLES);
-  const { details, team, email } = await withUser(async (tx) => ({
-    details: await getRestaurantDetails(tx, membership.locationId),
-    team: await listTeam(tx, membership.locationId),
-    email: await getEmailSettings(tx, membership.locationId),
-  }));
+  const { details, team, email, assignments } = await withUser(async (tx) => {
+    const members = await listTeam(tx, membership.locationId);
+    return {
+      details: await getRestaurantDetails(tx, membership.locationId),
+      team: members,
+      email: await getEmailSettings(tx, membership.locationId),
+      assignments: await listAssignments(
+        tx,
+        members.map((member) => member.userId),
+      ),
+    };
+  });
   if (!details) notFound();
   const organizationLocations = (await getMyLocations())
     .filter((location) => location.organizationId === membership.organizationId)
@@ -53,6 +62,20 @@ async function SettingsContent() {
     joined: dateFormat.format(new Date(member.joinedAt)),
     isSelf: member.userId === membership.userId,
   }));
+
+  const assignmentByUser = new Map(assignments.map((assignment) => [assignment.userId, assignment]));
+  const experimentRows: ExperimentRow[] = team.map((member) => {
+    const assignment = assignmentByUser.get(member.userId);
+    return {
+      userId: member.userId,
+      email: member.email,
+      role: member.role,
+      isSelf: member.userId === membership.userId,
+      variant: assignment?.variant ?? null,
+      source: assignment?.source ?? null,
+      assignedOn: assignment ? dateFormat.format(assignment.assignedAt) : null,
+    };
+  });
 
   return (
     <div className="flex max-w-4xl flex-col gap-6">
@@ -105,6 +128,8 @@ async function SettingsContent() {
           </dl>
         </CardContent>
       </Card>
+
+      <ExperimentCard rows={experimentRows} />
 
       <Card>
         <CardHeader>

@@ -1,3 +1,4 @@
+import { TrackOnMount } from "@/components/tracking/track";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DeliveryForm } from "@/components/deliveries/delivery-form";
@@ -18,6 +19,7 @@ const DESCRIPTION = "Add what a supplier brought. Stock goes up as soon as you s
 export default function DeliveriesPage() {
   return (
     <>
+      <TrackOnMount event="task_started" task="log_delivery" />
       <PageHeader title="Log delivery" description={DESCRIPTION} />
       <Suspense fallback={<CardsSkeleton cards={3} />}>
         <DeliveriesContent />

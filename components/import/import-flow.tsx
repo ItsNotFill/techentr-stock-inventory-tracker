@@ -30,11 +30,11 @@ import {
 } from "@/lib/validation/imports";
 import { formatDateTime, plural } from "./format";
 
-type Analysis = Extract<AnalyzeResult, { ok: true }>;
-type Preview = Extract<PreviewResult, { ok: true }>;
+export type Analysis = Extract<AnalyzeResult, { ok: true }>;
+export type Preview = Extract<PreviewResult, { ok: true }>;
 
 /** What the user has chosen. Empty string = nothing chosen yet. */
-type Choice = {
+export type Choice = {
   orderId: string;
   itemName: string;
   quantity: string;
@@ -45,13 +45,13 @@ type Choice = {
   decimalSeparator: (typeof DECIMAL_SEPARATORS)[number];
 };
 
-const NONE = "__none__";
+export const NONE = "__none__";
 const STEPS = ["File", "Columns", "Check and import"];
-const TOO_LARGE = "This file is too large. Split it into smaller periods, for example one week per file.";
+export const TOO_LARGE = "This file is too large. Split it into smaller periods, for example one week per file.";
 
 type ColumnField = "orderId" | "itemName" | "quantity" | "soldAt" | "soldAtTime" | "itemId";
 
-const COLUMN_FIELDS: { key: ColumnField; label: string; required: boolean; help?: string; none?: string }[] = [
+export const COLUMN_FIELDS: { key: ColumnField; label: string; required: boolean; help?: string; none?: string }[] = [
   { key: "orderId", label: "Order or receipt number", required: true },
   { key: "itemName", label: "Item name", required: true },
   { key: "quantity", label: "Quantity", required: true },
@@ -66,7 +66,7 @@ const COLUMN_FIELDS: { key: ColumnField; label: string; required: boolean; help?
   },
 ];
 
-function initialChoice(map: Analysis["map"]): Choice {
+export function initialChoice(map: Analysis["map"]): Choice {
   return {
     orderId: map.orderId ?? "",
     itemName: map.itemName ?? "",
@@ -79,7 +79,7 @@ function initialChoice(map: Analysis["map"]): Choice {
   };
 }
 
-function toColumnMap(choice: Choice): ColumnMap {
+export function toColumnMap(choice: Choice): ColumnMap {
   return {
     orderId: choice.orderId,
     itemName: choice.itemName,
