@@ -160,7 +160,8 @@ export async function getOwnerCharts(tx: Tx, locationId: string, timeZone: strin
     unexplained: counts
       .map((count) => ({
         sessionId: count.sessionId,
-        date: count.approvedAt ?? count.submittedAt,
+        // The count time, as the counts list shows it: approval can come days later.
+        date: count.submittedAt,
         lost: toDbMoney(toDecimal(count.lostValue).abs()),
       }))
       .reverse(),
