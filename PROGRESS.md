@@ -18,9 +18,9 @@ Rules:
 - Every session starts with `git status`, `git worktree list` and the "Now working on" line; half-done work and leftover worktrees are finished or cleaned up first.
 - Things only Filippo can do are listed in `NEXT_STEPS_FOR_FILIPPO.md`.
 
-**Current stage: 6 (Pilot)** (stages 0 to 5 are merged, 18 Nov: the MVP's manual paths are complete; stage 4's offline counting is merged too, 20 Nov. Stage 6's "Before the pilot" block is merged; its other tasks wait for a pilot restaurant (`NEXT_STEPS_FOR_FILIPPO.md`, section 1). Stage 7's four items are merged, 20 and 21 Nov. Still open: stage 5's real-phone install check (section 2); the AI blocks of stages 2, 3 and 5, parked until `ANTHROPIC_API_KEY` exists (section 3); e-mail sending, waiting for the Resend key (section 4). **Next: stage 8 (A/B test of the UX)**, planned 7 Dec in `docs/ab-test/PLAN.md`; it is not built until Filippo has checked the plan against the course requirements)
+**Current stage: 6 (Pilot)** (stages 0 to 5 are merged, 18 Nov: the MVP's manual paths are complete; stage 4's offline counting is merged too, 20 Nov. Stage 6's "Before the pilot" block is merged; its other tasks wait for a pilot restaurant (`NEXT_STEPS_FOR_FILIPPO.md`, section 1). Stage 7's four items are merged, 20 and 21 Nov. Still open: stage 5's real-phone install check (section 2); the AI blocks of stages 2, 3 and 5, parked until `ANTHROPIC_API_KEY` exists (section 3); e-mail sending, waiting for the Resend key (section 4). **Now: stage 8 (A/B test of the UX)**, planned 7 Dec in `docs/ab-test/PLAN.md`; Filippo checked the plan and started it on 7 Dec, branch `ab-test-ux`)
 
-**Now working on:** nothing. Stage 7's four items are merged into `main` (21 Nov); stage 8 is planned (7 Dec) but not started. Everything still open waits for Filippo: a pilot restaurant (stage 6), the real-phone install check (stage 5), `ANTHROPIC_API_KEY` (the AI blocks), the Resend key with `CRON_SECRET` (e-mail sending), and his check of the course requirements (stage 8).
+**Now working on:** stage 8, task 1.1 (table experiment_assignments, RLS, random 50/50 assignment on first login), branch `ab-test-ux`, main agent (no worktree).
 
 ## Stage 0: Setup
 
@@ -211,7 +211,7 @@ SPEC.md gives this stage no done check.
 
 ## Stage 8: A/B test of the UX (course requirement)
 
-**Next, not started: waiting for Filippo to check the course requirements before building.** Planned 7 Dec (DECISIONS.md, entry 100). The full plan, with the goal, the hypothesis and every detail, is `docs/ab-test/PLAN.md`: read it before starting. Branch `ab-test-ux` (the name the plan gives). Version A (the current app) stays unchanged throughout.
+**In progress since 7 Dec** (Filippo checked the plan against the course requirements). Planned 7 Dec (DECISIONS.md, entry 100). The full plan, with the goal, the hypothesis and every detail, is `docs/ab-test/PLAN.md`: read it before starting. Branch `ab-test-ux` (the name the plan gives). Version A (the current app) stays unchanged throughout.
 
 1. Variant assignment:
 
