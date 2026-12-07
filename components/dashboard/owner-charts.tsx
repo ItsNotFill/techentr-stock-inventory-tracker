@@ -52,12 +52,10 @@ const euroTick = (value: number) => `€${Math.round(value)}`;
 function ChartCard({
   title,
   description,
-  summary,
   children,
 }: {
   title: string;
   description: string;
-  summary: string;
   children: React.ReactNode;
 }) {
   return (
@@ -67,7 +65,6 @@ function ChartCard({
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
-        <p className="sr-only">{summary}</p>
         {children}
       </CardContent>
     </Card>
@@ -162,7 +159,7 @@ function SalesChart({ data, links }: { data: OwnerCharts; links: Links }) {
     ? `Sales and food cost per week, last 8 weeks. Latest week with sales, from ${weekLabel(last.weekStart)}: ${formatMoney(last.sales)}, food cost ${last.foodCostPercent ?? "unknown"}% of sales.`
     : "No sales in the last 8 weeks.";
   return (
-    <ChartCard title="Sales and food cost" description="Sales per week in euros, and how much of it went on ingredients." summary={summary}>
+    <ChartCard title="Sales and food cost" description="Sales per week in euros, and how much of it went on ingredients.">
       {data.hasSales ? (
         <>
           <div role="img" aria-label={summary} style={{ height: CHART_HEIGHT }}>
@@ -231,7 +228,7 @@ function UnexplainedChart({ data, links }: { data: OwnerCharts; links: Links }) 
     ? `Unexplained usage per approved count, in euros lost. ${data.unexplained.map((count, index) => `${rows[index].label}: ${formatMoney(count.lost)}`).join("; ")}.`
     : "No approved counts yet.";
   return (
-    <ChartCard title="Unexplained usage per count" description="Euros lost in each approved count, oldest to newest." summary={summary}>
+    <ChartCard title="Unexplained usage per count" description="Euros lost in each approved count, oldest to newest.">
       {rows.length ? (
         <>
           <div role="img" aria-label={summary} style={{ height: CHART_HEIGHT }}>
@@ -275,7 +272,7 @@ function WasteChart({ data, links }: { data: OwnerCharts; links: Links }) {
     ? `Waste per week in euros by reason. ${data.waste.map((week) => `${weekLabel(week.weekStart)}: ${formatMoney(week.total)}`).join("; ")}.`
     : "No waste logged in the last 8 weeks.";
   return (
-    <ChartCard title="Waste" description="Euros thrown away per week, by reason." summary={summary}>
+    <ChartCard title="Waste" description="Euros thrown away per week, by reason.">
       {data.hasWaste ? (
         <>
           <div role="img" aria-label={summary} style={{ height: CHART_HEIGHT }}>
@@ -335,7 +332,6 @@ function PurchasesChart({ data, links }: { data: OwnerCharts; links: Links }) {
     <ChartCard
       title="Purchases against usage"
       description="What you bought each week next to the ingredients your sales used."
-      summary={summary}
     >
       {data.hasPurchases ? (
         <>

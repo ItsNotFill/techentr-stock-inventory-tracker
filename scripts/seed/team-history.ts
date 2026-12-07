@@ -54,7 +54,8 @@ import type { SeedDb } from "./setup";
  * Deterministic: the same `seedKey` and dates give the same sales. The
  * history part runs once per restaurant (it looks for its own imports);
  * suppliers, prep recipes and the pizza recipes are brought back every run,
- * because seedRestaurant rewrites the recipes.
+ * because seedRestaurant rewrites the recipes. If a run stops halfway, the
+ * history is left half built: run `npm run team:accounts -- <password> --reset`.
  */
 
 export type TeamHistoryOptions = {
