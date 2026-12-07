@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
+import { OwnerCharts } from "@/components/dashboard/owner-charts-section";
 import { DashboardMetrics, DashboardNotices } from "@/components/dashboard/dashboard-cards";
 import { GetStarted, StaffStart } from "@/components/dashboard/get-started";
 import { LowStockList } from "@/components/dashboard/low-stock-list";
@@ -90,6 +91,7 @@ async function DashboardContent() {
               <DashboardMetrics data={data} timeZone={membership.timezone} />
               <DashboardNotices needsRecipe={data.needsRecipe} countsWaiting={data.countsWaiting} />
               {data.lastCount ? <TopUnexplainedChart top={data.lastCount.top} /> : null}
+              {membership.role === "owner" ? <OwnerCharts locationId={membership.locationId} timezone={membership.timezone} version="A" /> : null}
               {lowStock}
               <div className="max-w-sm">{details}</div>
             </>
