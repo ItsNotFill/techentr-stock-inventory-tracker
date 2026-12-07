@@ -20,7 +20,7 @@ Rules:
 
 **Current stage: 6 (Pilot)** (stages 0 to 5 are merged, 18 Nov: the MVP's manual paths are complete; stage 4's offline counting is merged too, 20 Nov. Stage 6's "Before the pilot" block is merged; its other tasks wait for a pilot restaurant (`NEXT_STEPS_FOR_FILIPPO.md`, section 1). Stage 7's four items are merged, 20 and 21 Nov. Still open: stage 5's real-phone install check (section 2); the AI blocks of stages 2, 3 and 5, parked until `ANTHROPIC_API_KEY` exists (section 3); e-mail sending, waiting for the Resend key (section 4). **Now: stage 8 (A/B test of the UX)**, planned 7 Dec in `docs/ab-test/PLAN.md`; Filippo checked the plan and started it on 7 Dec, branch `ab-test-ux`)
 
-**Now working on:** stage 8, section 2 screens (Today checklist and guided flows) with `ui-builder`; tracking, Today logic and results logic are on `ab-test-ux` (DECISIONS.md 105).
+**Now working on:** stage 8 screens with two `ui-builder` agents: Today checklist, flow frame, Check losses and Log delivery flows in worktree `C:/Users/iceph/stoq-worktrees/b-today` (branch `ui-b-today`, preview port 3001); results page, CSV export and SUS form in `C:/Users/iceph/stoq-worktrees/results` (branch `ui-results`, preview port 3002).
 
 ## Stage 0: Setup
 
