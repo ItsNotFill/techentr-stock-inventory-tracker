@@ -13,6 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { getMyLocations, requireRole } from "@/lib/auth/membership";
 import { OWNER_ROLES } from "@/lib/auth/roles";
+import { getMyVariant } from "@/lib/experiments/current";
 import { withUser } from "@/lib/db/client";
 import { organizations } from "@/lib/db/schema";
 import { getExperimentResults } from "@/lib/tracking/results";
@@ -21,14 +22,13 @@ import { MIN_USERS_PER_VARIANT } from "@/lib/tracking/stats";
 export const metadata: Metadata = { title: "Experiment results" };
 
 const DESCRIPTION = "How Version A and Version B compare, task by task.";
-const BACK = { href: "/reports", label: "Reports" };
 
 export default function ExperimentResultsPage(props: PageProps<"/reports/experiment">) {
   return (
     <Suspense
       fallback={
         <>
-          <PageHeader title="Experiment results" description={DESCRIPTION} back={BACK} />
+          <PageHeader title="Experiment results" description={DESCRIPTION} back={{ href: "/reports", label: "Reports" }} />
           <CardsSkeleton cards={2} />
         </>
       }
@@ -40,6 +40,8 @@ export default function ExperimentResultsPage(props: PageProps<"/reports/experim
 
 async function ExperimentResultsContent({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const membership = await requireRole(OWNER_ROLES);
+  // /reports is Version B's hub; Version A reaches this screen from Settings.
+  const back = (await getMyVariant()) === "B" ? { href: "/reports", label: "Reports" } : { href: "/settings", label: "Settings" };
   const params = await searchParams;
   const leaveOut = params.include !== "all";
   const locationIds = (await getMyLocations())
@@ -58,7 +60,7 @@ async function ExperimentResultsContent({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHeader title="Experiment results" description={DESCRIPTION} back={BACK}>
+      <PageHeader title="Experiment results" description={DESCRIPTION} back={back}>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" className="min-h-11" asChild>
             <a href={`/reports/experiment/export?file=events${query}`}>

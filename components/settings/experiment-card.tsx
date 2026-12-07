@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useOptimistic, useState, useTransition } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { resetExperimentVariant, setExperimentVariant } from "@/app/(app)/settings/actions";
 import {
