@@ -20,7 +20,7 @@ Rules:
 
 **Current stage: 6 (Pilot)** (stages 0 to 5 are merged, 18 Nov: the MVP's manual paths are complete; stage 4's offline counting is merged too, 20 Nov. Stage 6's "Before the pilot" block is merged; its other tasks wait for a pilot restaurant (`NEXT_STEPS_FOR_FILIPPO.md`, section 1). Stage 7's four items are merged, 20 and 21 Nov. Still open: stage 5's real-phone install check (section 2); the AI blocks of stages 2, 3 and 5, parked until `ANTHROPIC_API_KEY` exists (section 3); e-mail sending, waiting for the Resend key (section 4). **Now: stage 8 (A/B test of the UX)**, planned 7 Dec in `docs/ab-test/PLAN.md`; Filippo checked the plan and started it on 7 Dec, branch `ab-test-ux`)
 
-**Now working on:** stage 8, Version B's Import sales and Count stock flows (`ui-builder`, worktree `C:/Users/iceph/stoq-worktrees/b-flows`, branch `ui-b-flows`, preview port 3001). Main agent meanwhile: e2e spec for the four tasks in both versions.
+**Now working on:** stage 8, whole-stage review (reviewer sub-agent) on branch `ab-test-ux`, then merge to `main`.
 
 ## Stage 0: Setup
 
@@ -223,12 +223,12 @@ SPEC.md gives this stage no done check.
 
 - [x] No sidebar; bottom tab bar with icons and text labels on every screen size: Today, Stock, Reports, Setup. Desktop: content centred at phone-like width.
 - [x] Today: date and restaurant, progress bar ("2 of 4 done"), daily jobs in order: Import yesterday's sales; Log deliveries (with "No delivery today"); Count stock; Check losses. Ticks come from real data for today, with the time. The next open job is highlighted with a big Start button; jobs can run out of order. Below: "Other tasks" (Log waste, Add ingredient, Stock history).
-- [ ] Every job is a guided flow: one step per screen, "Step x of n", progress bar, big Back/Next in a fixed bottom bar, plain language, only the fields the step needs.
-  - [ ] Import sales: file → check columns → confirm → done.
+- [x] Every job is a guided flow: one step per screen, "Step x of n", progress bar, big Back/Next in a fixed bottom bar, plain language, only the fields the step needs.
+  - [x] Import sales: file → check columns → confirm → done.
   - [x] Log delivery: ingredient → pack and quantity → add another or finish → done.
-  - [ ] Count stock: one ingredient per screen, grouped by storage area, "Item 4 of 12", BLIND (never show expected amounts), pack and loose entry, skip and return, review list, submit.
+  - [x] Count stock: one ingredient per screen, grouped by storage area, "Item 4 of 12", BLIND (never show expected amounts), pack and loose entry, skip and return, review list, submit.
   - [x] Check losses: top 3 ingredients by euro loss from the last approved count with one-line explanations, then "Open full report".
-  - [ ] Each flow ends on a Done screen back to Today with the job ticked.
+  - [x] Each flow ends on a Done screen back to Today with the job ticked.
 - [x] Stock = ingredients and levels. Reports = unexplained usage, history, experiment results. Setup = ingredients, menu and recipes, suppliers, locations, team, settings.
 - [x] Version A stays exactly as it is, including its icon-only bottom bar on phones. Don't improve A during this work.
 
@@ -255,8 +255,8 @@ SPEC.md gives this stage no done check.
 6. Finish:
 
 - [x] Seed test accounts testA1, testA2, testB1, testB2 @pizzeria-demo.example.com, fixed to their variant.
-- [ ] Playwright e2e: the four tasks in both versions, events recorded, results page shows them.
-- [ ] Screenshots of Version B (phone and desktop) in docs/screenshots/ab-test.
+- [x] Playwright e2e: the four tasks in both versions, events recorded, results page shows them.
+- [x] Screenshots of Version B (phone and desktop) in docs/screenshots/ab-test.
 - [ ] Reviewer check, merge to main, live check.
 - [x] "A/B test" section in NEXT_STEPS_FOR_FILIPPO.md: running a session, switching variants, reading results, exporting CSV.
 - [ ] Ownership: Opus for schema, tracking and results logic; ui-builder (Sonnet) for screens. WIP commit at least every 20 minutes.

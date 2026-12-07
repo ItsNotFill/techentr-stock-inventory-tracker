@@ -32,6 +32,17 @@ test.describe.configure({ mode: "serial", timeout: 300_000 });
 const shown = (locator: Locator) => locator.filter({ visible: true }).first();
 const SALES_FILE = path.resolve("scripts/seed/sample-sales-day2.csv");
 const TASKS = ["count_stock", "find_top_loss", "import_sales", "log_delivery"];
+/** The task sheet's walk-in fridge, in grams, typed as loose amounts. */
+const FRIDGE_COUNT: Record<string, string> = {
+  Mozzarella: "3000",
+  Gorgonzola: "800",
+  Parmesan: "1000",
+  Fontina: "600",
+  Basil: "200",
+  Mushrooms: "1500",
+  "Spicy salami": "1000",
+  "Cooked ham": "700",
+};
 
 let testDb: TestDb;
 let researcher: TestUser;
@@ -160,6 +171,23 @@ test("Version B: the four tasks", async ({ browser }) => {
   const page = await logIn(browser, participantB, /\/today$/);
   await expect(page.getByText("0 of 4 done")).toBeVisible();
 
+  await test.step("1. import yesterday's sales", async () => {
+    await page.goto("/today/import");
+    await expect(page.getByRole("heading", { name: "Choose the sales file" })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await page.locator('input[type="file"]').last().setInputFiles({
+      name: "sales.csv",
+      mimeType: "text/csv",
+      buffer: readFileSync(SALES_FILE),
+    });
+    await expect(page.getByRole("heading", { name: "Check the columns" })).toBeVisible();
+    await page.getByRole("button", { name: "Check the file" }).click();
+    await expect(page.getByRole("heading", { name: "Ready to import?" })).toBeVisible();
+    await page.getByRole("button", { name: /^Import \d+ orders?$/ }).click();
+    await expect(page.getByRole("heading", { name: "All done" })).toBeVisible();
+    await page.getByRole("link", { name: "Back to Today" }).click();
+  });
+
   await test.step("2. log the delivery", async () => {
     await page.goto("/today/delivery");
     await expect(page.getByRole("heading", { name: "What arrived?" })).toBeVisible();
@@ -183,11 +211,33 @@ test("Version B: the four tasks", async ({ browser }) => {
     await expect(top).toContainText("€9.00");
     await top.getByRole("link", { name: "See ingredient" }).click();
     await expect(page).toHaveURL(/\/ingredients\/[0-9a-f-]{36}$/);
+    // The page reports itself opened in the background; a full reload straight away would cancel that.
+    await expect.poll(async () => (await completedTasks(participantB)).map((row) => row.task)).toContain("find_top_loss");
   });
 
-  await expect
-    .poll(async () => (await completedTasks(participantB)).map((row) => row.task).sort())
-    .toEqual(["find_top_loss", "log_delivery"]);
+  await test.step("4. count the walk-in fridge and submit", async () => {
+    await page.goto("/today/count");
+    await expect(page.getByRole("heading", { name: "Count stock", level: 1 })).toBeVisible();
+    await page.getByRole("radio", { name: /^Walk-in fridge/ }).click();
+    await page.getByRole("button", { name: "Start counting" }).click();
+    await expect(page.getByText(/Item 1 of \d+/)).toBeVisible();
+    const review = page.getByRole("heading", { name: "Check your count" });
+    for (let item = 0; item < 20 && !(await review.isVisible()); item++) {
+      const heading = shown(page.getByRole("heading", { level: 1 }));
+      const name = ((await heading.textContent()) ?? "").trim();
+      const grams = FRIDGE_COUNT[name];
+      expect(grams, `${name} is on the task sheet`).toBeDefined();
+      await page.getByRole("textbox", { name: /^(Loose, in|How many)/ }).fill(grams);
+      await page.getByRole("button", { name: /^(Next|Review)$/ }).click();
+      await expect(heading).not.toHaveText(name);
+    }
+    const fridge = Object.keys(FRIDGE_COUNT).length;
+    await expect(page.getByText(`${fridge} of ${fridge} counted`)).toBeVisible();
+    await page.getByRole("button", { name: "Submit count", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "All done" })).toBeVisible();
+  });
+
+  await expect.poll(async () => (await completedTasks(participantB)).map((row) => row.task).sort()).toEqual(TASKS);
   expect((await completedTasks(participantB)).every((row) => row.variant === "B")).toBe(true);
   await page.context().close();
 });
@@ -204,6 +254,6 @@ test("the researcher's results count both people", async ({ browser }) => {
   const lines = (await response.text()).trim().split(/\r?\n/);
   const completed = lines.slice(1).map((line) => line.split(",")).filter((cells) => cells[4] === "1");
   expect(completed.filter((cells) => cells[1] === "A").map((cells) => cells[2]).sort()).toEqual(TASKS);
-  expect(completed.filter((cells) => cells[1] === "B").length).toBeGreaterThanOrEqual(2);
+  expect(completed.filter((cells) => cells[1] === "B").map((cells) => cells[2]).sort()).toEqual(TASKS);
   await page.context().close();
 });
