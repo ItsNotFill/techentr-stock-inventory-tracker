@@ -31,7 +31,30 @@ Everyone shares the same demo restaurant, so what you change, others see. Undo a
 
 Things only you can do, newest need first. Stage summaries are at the bottom.
 
-### 1. Find a pilot restaurant (stage 6)
+### 1. Run the A/B test sessions (stage 8, the course requirement)
+
+The app has two complete versions: **A**, the app as it was, and **B**, a "Today" checklist with step-by-step flows. Everyone who logs in for the first time gets one of the two at random and keeps it. The app records how long each of four tasks takes, the errors and give-ups, and a short questionnaire (SUS). Full instructions: `docs/ab-test/protocol.md`. Print `docs/ab-test/task-sheet.md` for participants.
+
+**Before the first session**
+
+1. Copy `scripts/seed/sample-sales-day2.csv` to the Desktop of the laptop you will use, and rename it `sales.csv`. The first task imports it.
+2. Do one practice run in each version, on the live site, with the practice accounts `testA1@pizzeria-demo.example.com` (Version A) and `testB1@pizzeria-demo.example.com` (Version B). The password is the seed password in `.env.seed.local`. The results leave these accounts out.
+
+**For each participant (about 20 minutes)**
+
+1. In the project folder, in the terminal, run `npm run ab:participant -- random`. It prints a new account, for example `testP1@pizzeria-demo.example.com`, with its own fresh copy of the pizzeria. One account per person; never reuse one.
+2. Open the live site in a new private (incognito) Chrome window and log in with that account and the seed password. You land on the Dashboard (Version A) or on Today (Version B).
+3. Hand over the task sheet and follow `docs/ab-test/protocol.md`, "Each session": four tasks, no help, 5 minutes at most per task.
+4. Open `/survey` on the live site in the same window (for example <https://techentr-stock-inventory-tracker.vercel.app/survey>). The participant answers the ten statements and saves.
+5. Log out and close the window.
+
+Aim for at least 10 people per version (about 20 to 24 in all). Under 10 per version the results page says the numbers are too few.
+
+**Switching a version by hand:** as the owner of a restaurant, **Settings** → **Experiment** lists the team with their version. You can set someone to A or B, or reset them so they get a new random draw on their next visit. To make a new account that is fixed to a version from the start, run `npm run ab:participant -- A` (or `-- B`).
+
+**Reading the results:** log in as `ab-researcher@pizzeria-demo.example.com` (seed password). This account owns every test restaurant. Open **Reports** → **Experiment** and switch on **Exclude demo and owner accounts**. It shows per version and per task the completion rate, median and mean time, errors and give-ups, a chart, and the average SUS score. **Download CSV** gives the raw events and a per-participant summary. Participants appear as P01, P02, ..., never by e-mail. For the course report, fill in `docs/ab-test/results-template.md`.
+
+### 2. Find a pilot restaurant (stage 6)
 
 Stage 6 runs with one real restaurant for two to four weeks. Everything in it waits for that: their sales export, their menu and recipes, their POS (which decides the POS connection we build), the first counts and their feedback.
 
@@ -39,7 +62,7 @@ Stage 6 runs with one real restaurant for two to four weeks. Everything in it wa
 - **Ready for them now:** setting up their ingredients, pack sizes, menu and recipes from two spreadsheets (**Ingredients** → **Import from spreadsheet**), and the phone screens. Offline counting is next.
 - **When you have them:** put the sales export and the end-of-day photo in the project folder under `pilot-data/` (git ignores it: it is their data), tell the next session which POS they use, and it picks up "Import one real week of sales" and "Add one POS API".
 
-### 2. Install the app on a phone and log a delivery (10 minutes): the stage 5 done check
+### 3. Install the app on a phone and log a delivery (10 minutes): the stage 5 done check
 
 Stage 5's done check is "a staff member can log a delivery from a phone home-screen icon". Everything up to the phone is checked automatically: Chrome reports nothing that stops the install, the app opens offline, and a staff member logs a delivery on a phone-sized screen. Only a real phone is missing.
 
@@ -56,7 +79,7 @@ Stage 5's done check is "a staff member can log a delivery from a phone home-scr
 
 **Good to know about the demo restaurant:** a count of three drinks (house red wine, cola, beer) was submitted and approved by the demo owner on 18 Nov at 12:50, probably while you tried the app. It is now the newest count, so the dashboard shows **+€753.40** for "Unexplained usage, last count" instead of the worked example's −€4.00 (cola: 1,080 cans counted against 87 expected). The −€4.00 is still there under **Unexplained usage**, count of 16 Nov. Approved counts cannot be changed. If you want the dashboard to show the worked example again for a demo, say so: a new count of those three drinks at their real levels can be entered and approved, and it then becomes the newest count.
 
-### 3. Create a Claude API key (5 minutes)
+### 4. Create a Claude API key (5 minutes)
 
 The AI tasks read photos (POS screenshots, end-of-day reports, supplier invoices) with the Claude API. `ANTHROPIC_API_KEY` in `.env.local` is empty, so those tasks are parked and everything else continues.
 
@@ -67,7 +90,7 @@ The AI tasks read photos (POS screenshots, end-of-day reports, supplier invoices
 5. In Vercel: **Settings**, **Environment Variables**, add `ANTHROPIC_API_KEY` with the same value (Production ticked), then redeploy with "Use existing Build Cache" unticked.
 6. Start a new session and say the key is there. The parked tasks are listed in `PROGRESS.md` under "AI onboarding", "Sales by photo" and "Restock by invoice photo".
 
-### 4. Switch on e-mail sending (20 minutes, plus waiting for DNS)
+### 5. Switch on e-mail sending (20 minutes, plus waiting for DNS)
 
 The app can send the weekly owner summary (Mondays) and the low-stock alert (daily, only when what is low changes). Until the three values below exist, nothing is sent: every run is recorded as "not sent", and owners can preview both e-mails under **Settings** → **E-mails**. Sending uses Resend (free up to 3,000 e-mails a month, 100 a day).
 
