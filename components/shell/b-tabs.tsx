@@ -39,7 +39,6 @@ const pillClass = (active: boolean) =>
     active ? "bg-sidebar-primary text-sidebar-primary-foreground" : "group-hover:bg-sidebar-accent",
   );
 
-/** Version B's bottom tab bar, on every screen size. Each role sees only the tabs it may open. */
 /**
  * Version B's tabs. On a phone (placement "bottom") a bar fixed to the bottom
  * of the screen; from md up (placement "top") a row inside the top bar. Only

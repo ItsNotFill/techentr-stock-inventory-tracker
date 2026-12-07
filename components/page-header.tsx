@@ -23,7 +23,7 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 md:mb-8 sm:flex-row sm:items-start sm:justify-between group-has-data-[variant=B]/shell:max-md:sm:flex-col group-has-data-[variant=B]/shell:max-md:sm:items-stretch">
+    <div className="mb-6 flex flex-col gap-4 md:mb-8 sm:flex-row sm:items-start sm:justify-between group-has-data-[ux-variant=B]/shell:max-md:sm:flex-col group-has-data-[ux-variant=B]/shell:max-md:sm:items-stretch">
       <div className="min-w-0 flex-1">
         {back ? (
           <Link
@@ -45,7 +45,7 @@ export function PageHeader({
         ) : null}
       </div>
       {children ? (
-        <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none group-has-data-[variant=B]/shell:max-md:sm:w-full group-has-data-[variant=B]/shell:max-md:sm:[&>*]:flex-1">
+        <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none group-has-data-[ux-variant=B]/shell:max-md:sm:w-full group-has-data-[ux-variant=B]/shell:max-md:sm:[&>*]:flex-1">
           {children}
         </div>
       ) : null}

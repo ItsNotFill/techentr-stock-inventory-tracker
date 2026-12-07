@@ -10,13 +10,13 @@ import { BNav } from "./b-nav";
  * request, so they always agree with the shell.
  *
  * The wrapper is `display: contents`, so Version A's layout is unchanged; its
- * data-variant attribute lets the layout style Version B without reading the
+ * data-ux-variant attribute lets the layout style Version B without reading the
  * variant a second time.
  */
 export async function ShellNav() {
   const variant = (await getMyVariant()) ?? "A";
   return (
-    <div className="contents" data-variant={variant}>
+    <div className="contents" data-ux-variant={variant}>
       {variant === "B" ? <BNav /> : <AppNav />}
     </div>
   );
