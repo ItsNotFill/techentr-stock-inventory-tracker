@@ -248,6 +248,8 @@ export const SEED_DAY = {
   deliveryHour: 10,
   mozzarella: { name: "Mozzarella", openingQty: "2000", deliveryQty: "5000" },
   salesFile: "scripts/seed/sample-sales-day1.csv",
+  /** When the day's sales were imported: that evening, before the closing count. */
+  importHour: 22,
   /** A dropped tray of mozzarella after service. */
   waste: { hour: 21, minute: 30, qty: "-200", reason: "dropped" as const, note: "Dropped tray (seed)" },
   /**

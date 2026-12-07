@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import Decimal from "decimal.js";
-import { sql } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import { approveCount, saveCountEntries, startCount, submitCount } from "../../lib/counts";
 import { runAsUser } from "../../lib/db/rls";
 import * as schema from "../../lib/db/schema";
-import { countSessions, ingredients, menuItems, packSizes, recipeLines, stockMovements } from "../../lib/db/schema";
+import { countSessions, ingredients, menuItems, packSizes, recipeLines, salesImports, stockMovements } from "../../lib/db/schema";
 import { confirmImport, parseCsv, prepareImport, previewImport } from "../../lib/imports";
 import { zonedTimeToUtc } from "../../lib/imports/time";
 import { appendMovements, stockAt, stockOf, type NewMovement } from "../../lib/ledger";
@@ -175,6 +175,21 @@ export async function seedRestaurant(db: Db, options: SeedRestaurantOptions): Pr
       ? `Sales: ${imported.ordersImported} orders imported (${imported.linesImported} lines, ${imported.linesWaiting} waiting for a recipe)`
       : "Sales: the sample day was already imported",
   );
+  // The import belongs to the sample day, not to the moment the seed ran:
+  // otherwise Version B's Today would tick "Import yesterday's sales" for a
+  // restaurant seeded today, such as a new A/B test participant's.
+  const importedAt = at(SEED_DAY.importHour);
+  await db
+    .update(salesImports)
+    .set({ createdAt: importedAt, confirmedAt: importedAt })
+    .where(
+      and(
+        eq(salesImports.locationId, locationId),
+        eq(salesImports.fileName, path.basename(SEED_DAY.salesFile)),
+        eq(salesImports.status, "confirmed"),
+        gt(salesImports.confirmedAt, importedAt),
+      ),
+    );
 
   // The dropped tray and the closing count. Done as the users, through the
   // same code as the screens, so RLS and the ledger rules apply.
