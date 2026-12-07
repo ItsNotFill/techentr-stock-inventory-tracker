@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Tx } from "@/lib/db/rls";
 import { susResponses, uxEvents, type MemberRole } from "@/lib/db/schema";
 import { UX_EXPERIMENT } from "@/lib/experiments/assignments";
@@ -36,7 +36,18 @@ export function excludedUserIds(team: { userId: string; email: string; role: Mem
   );
 }
 
-export async function getExperimentResults(tx: Tx, locationId: string, options: ResultsOptions): Promise<ExperimentResults> {
+/**
+ * The results of one location or several (an owner's A/B test restaurants
+ * together, DECISIONS.md 106). Each location is read through RLS, so only
+ * locations the caller owns contribute anything.
+ */
+export async function getExperimentResults(
+  tx: Tx,
+  locationIdOrIds: string | string[],
+  options: ResultsOptions,
+): Promise<ExperimentResults> {
+  const locationIds = Array.isArray(locationIdOrIds) ? locationIdOrIds : [locationIdOrIds];
+  if (locationIds.length === 0) return { stats: variantStats([], []), events: [], labels: new Map(), excludedUsers: 0 };
   const allEvents = await tx
     .select({
       id: uxEvents.id,
@@ -49,14 +60,17 @@ export async function getExperimentResults(tx: Tx, locationId: string, options: 
       createdAt: uxEvents.createdAt,
     })
     .from(uxEvents)
-    .where(and(eq(uxEvents.locationId, locationId), eq(uxEvents.experiment, UX_EXPERIMENT)))
+    .where(and(inArray(uxEvents.locationId, locationIds), eq(uxEvents.experiment, UX_EXPERIMENT)))
     .orderBy(asc(uxEvents.createdAt));
   const allSus = await tx
     .select({ userId: susResponses.userId, variant: susResponses.variant, score: susResponses.score })
     .from(susResponses)
-    .where(and(eq(susResponses.locationId, locationId), eq(susResponses.experiment, UX_EXPERIMENT)));
+    .where(and(inArray(susResponses.locationId, locationIds), eq(susResponses.experiment, UX_EXPERIMENT)));
 
-  const excluded = options.excludeDemoAndOwners ? excludedUserIds(await listTeam(tx, locationId)) : new Set<string>();
+  const excluded = new Set<string>();
+  if (options.excludeDemoAndOwners) {
+    for (const locationId of locationIds) for (const id of excludedUserIds(await listTeam(tx, locationId))) excluded.add(id);
+  }
   const events = allEvents.filter((event) => !excluded.has(event.userId));
   const sus = allSus.filter((row) => !excluded.has(row.userId)).map((row) => ({ variant: row.variant, score: Number(row.score) }));
 

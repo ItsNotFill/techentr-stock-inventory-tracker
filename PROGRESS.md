@@ -254,7 +254,7 @@ SPEC.md gives this stage no done check.
 
 6. Finish:
 
-- [ ] Seed test accounts testA1, testA2, testB1, testB2 @pizzeria-demo.example.com, fixed to their variant.
+- [x] Seed test accounts testA1, testA2, testB1, testB2 @pizzeria-demo.example.com, fixed to their variant.
 - [ ] Playwright e2e: the four tasks in both versions, events recorded, results page shows them.
 - [ ] Screenshots of Version B (phone and desktop) in docs/screenshots/ab-test.
 - [ ] Reviewer check, merge to main, live check.
