@@ -2,8 +2,10 @@
 
 import { ClipboardCheck } from "lucide-react";
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { markLossesCheckedAction } from "@/app/(app)/today/actions";
+import { useBusy } from "@/components/flow/use-busy";
 import { EmptyState } from "@/components/empty-state";
 import { FlowDone, FlowShell, type FlowError, type FlowStep } from "@/components/flow/flow-shell";
 import { buttonVariants } from "@/components/ui/button";
@@ -16,9 +18,17 @@ const STEPS: FlowStep[] = [{ name: "biggest_losses", title: "The biggest losses"
 
 /** Check losses: the top three losses of the last approved count (the manager's job on Today). */
 export function LossesFlow({ sessionId, countDate, losses }: { sessionId: string | null; countDate: string | null; losses: TopLoss[] }) {
+  const pathname = usePathname();
   const [done, setDone] = useState(false);
   const [error, setError] = useState<FlowError | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [busy, run] = useBusy();
+  const pending = busy !== null;
+
+  // Earlier screens stay mounted: once finished and left, start fresh for the next visit.
+  if (done && pathname !== "/today/losses") {
+    setDone(false);
+    setError(null);
+  }
 
   if (done) {
     return <FlowDone summary={losses.length > 0 ? "Losses checked. Today is ticked off." : "Nothing was lost. Today is ticked off."} />;
@@ -26,7 +36,7 @@ export function LossesFlow({ sessionId, countDate, losses }: { sessionId: string
 
   function finish() {
     setError(null);
-    startTransition(async () => {
+    run("Saving…", async () => {
       try {
         const result = await markLossesCheckedAction();
         if (result.ok) setDone(true);
