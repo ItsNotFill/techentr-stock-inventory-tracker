@@ -7,6 +7,7 @@ import { checkRole } from "@/lib/auth/membership";
 import { OWNER_ROLES } from "@/lib/auth/roles";
 import { withUser } from "@/lib/db/client";
 import { setEmailSettings } from "@/lib/email/settings";
+import { ExperimentError, resetVariant, setVariant } from "@/lib/experiments";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
   addMember,
@@ -192,4 +193,45 @@ export async function setEmailSettingsAction(values: unknown): Promise<FormState
   }
   refresh();
   return { ok: true, message: "E-mail settings saved." };
+}
+
+/**
+ * Settings → Experiment (stage 8, DECISIONS.md 101): an owner fixes the
+ * version of the app someone on this location's team sees, or resets it so
+ * their next visit draws again. Owners only; RLS also limits it to people in
+ * a location the caller owns.
+ */
+const variantSchema = z.enum(["A", "B"]);
+
+async function teamMemberId(locationId: string, userId: string): Promise<string | null> {
+  const id = idSchema.safeParse(userId);
+  if (!id.success) return null;
+  const team = await withUser((tx) => listTeam(tx, locationId));
+  return team.some((member) => member.userId === id.data) ? id.data : null;
+}
+
+export async function setExperimentVariant(userId: string, variant: string): Promise<FormState> {
+  const membership = await checkRole(OWNER_ROLES);
+  if (!membership) return PERMISSION_DENIED;
+  const parsedVariant = variantSchema.safeParse(variant);
+  const id = await teamMemberId(membership.locationId, userId);
+  if (!parsedVariant.success || !id) return formError("Could not change the version. Reload the page and try again.");
+  try {
+    await withUser((tx) => setVariant(tx, id, parsedVariant.data));
+  } catch (error) {
+    if (error instanceof ExperimentError) return formError(error.message);
+    throw error;
+  }
+  refresh();
+  return { ok: true, message: `Set to Version ${parsedVariant.data}.` };
+}
+
+export async function resetExperimentVariant(userId: string): Promise<FormState> {
+  const membership = await checkRole(OWNER_ROLES);
+  if (!membership) return PERMISSION_DENIED;
+  const id = await teamMemberId(membership.locationId, userId);
+  if (!id) return formError("This person is no longer on the team.");
+  await withUser((tx) => resetVariant(tx, id));
+  refresh();
+  return { ok: true, message: "Reset. A version is drawn at random on their next visit." };
 }

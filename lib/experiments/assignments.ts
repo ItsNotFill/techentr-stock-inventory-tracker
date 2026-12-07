@@ -1,8 +1,8 @@
 import { randomInt } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { isRlsViolation, isUniqueViolation } from "@/lib/db/errors";
 import type { Tx } from "@/lib/db/rls";
-import { experimentAssignments, type Variant } from "@/lib/db/schema";
+import { experimentAssignments, type AssignmentSource, type Variant } from "@/lib/db/schema";
 
 /** The one experiment so far: Version A (the current app) against Version B (DECISIONS.md 100). */
 export const UX_EXPERIMENT = "ux-v1";
@@ -69,6 +69,26 @@ export async function setVariant(tx: Tx, userId: string, variant: Variant, exper
     }
     throw error;
   }
+}
+
+export type AssignmentRow = { userId: string; variant: Variant; source: AssignmentSource; assignedAt: Date };
+
+/**
+ * The assignments of these users that the caller may see: their own, and for
+ * an owner everyone in their locations (Settings → Experiment). Users without
+ * a row have not visited since the experiment started.
+ */
+export async function listAssignments(tx: Tx, userIds: string[], experiment = UX_EXPERIMENT): Promise<AssignmentRow[]> {
+  if (userIds.length === 0) return [];
+  return tx
+    .select({
+      userId: experimentAssignments.userId,
+      variant: experimentAssignments.variant,
+      source: experimentAssignments.source,
+      assignedAt: experimentAssignments.assignedAt,
+    })
+    .from(experimentAssignments)
+    .where(and(inArray(experimentAssignments.userId, userIds), eq(experimentAssignments.experiment, experiment)));
 }
 
 /** An owner resets someone's assignment: their next visit draws again. False when there was nothing to reset. */

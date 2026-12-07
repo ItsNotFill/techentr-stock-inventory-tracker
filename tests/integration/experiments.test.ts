@@ -7,6 +7,7 @@ import {
   ExperimentError,
   findVariant,
   getOrAssignVariant,
+  listAssignments,
   resetVariant,
   setVariant,
   UX_EXPERIMENT,
@@ -106,7 +107,17 @@ describe.skipIf(!hasDatabase)("experiment assignments", () => {
     expect(await as(staff, (tx) => findVariant(tx, staff.id))).toBe("B");
   });
 
+  it("lists the assignments an owner may see, and only their own for staff", async () => {
+    const ids = [owner.id, staff.id, otherOwner.id];
+    const forOwner = await as(owner, (tx) => listAssignments(tx, ids));
+    expect(forOwner.map((row) => row.userId).sort()).toEqual([owner.id, staff.id].sort());
+    expect(forOwner.find((row) => row.userId === staff.id)).toMatchObject({ variant: "B", source: "override" });
+    const forStaff = await as(staff, (tx) => listAssignments(tx, ids));
+    expect(forStaff.map((row) => row.userId)).toEqual([staff.id]);
+  });
+
   it("keeps another restaurant's owner out", async () => {
+    expect(await as(otherOwner, (tx) => listAssignments(tx, [staff.id]))).toEqual([]);
     expect(await as(otherOwner, (tx) => findVariant(tx, staff.id))).toBeNull();
     await expect(as(otherOwner, (tx) => setVariant(tx, staff.id, "A"))).rejects.toBeInstanceOf(ExperimentError);
     expect(await as(otherOwner, (tx) => resetVariant(tx, staff.id))).toBe(false);
