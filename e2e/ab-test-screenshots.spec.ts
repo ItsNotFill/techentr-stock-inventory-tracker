@@ -3,7 +3,6 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { createIngredient } from "../lib/ingredients";
 import { ingredientFormSchema } from "../lib/validation/ingredients";
-import { setVariant } from "../lib/experiments";
 import { runAsUser } from "../lib/db/rls";
 import {
   createTestDb,
@@ -37,10 +36,9 @@ let restaurant: TestRestaurant;
 
 test.beforeAll(async () => {
   testDb = createTestDb();
-  owner = await createTestUser("ab-owner");
+  owner = await createTestUser("ab-owner", { variant: "B" });
   restaurant = await createTestRestaurant(testDb.db, owner, "Trattoria Version B");
   await runAsUser(testDb.db, owner.id, async (tx) => {
-    await setVariant(tx, owner.id, "B");
     for (const [name, cost, area] of [["Mozzarella", "8", "Walk-in fridge"], ["Basil", "25", "Walk-in fridge"], ["Flour tipo 00", "1.10", "Dry store"]]) {
       await createIngredient(
         tx,

@@ -50,9 +50,9 @@ describe.skipIf(!hasDatabase)("experiment assignments", () => {
   beforeAll(async () => {
     testDb = createTestDb();
     [owner, staff, otherOwner] = await Promise.all([
-      createTestUser("exp-owner"),
-      createTestUser("exp-staff"),
-      createTestUser("exp-other"),
+      createTestUser("exp-owner", { variant: null }),
+      createTestUser("exp-staff", { variant: null }),
+      createTestUser("exp-other", { variant: null }),
     ]);
     restaurant = await createTestRestaurant(testDb.db, owner, "Experiment One");
     otherRestaurant = await createTestRestaurant(testDb.db, otherOwner, "Experiment Other");

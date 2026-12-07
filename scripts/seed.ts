@@ -28,7 +28,8 @@ import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "../lib/db/schema";
-import { ingredients, locations, memberships, menuItems, organizations, packSizes, recipeLines, stockMovements } from "../lib/db/schema";
+import { experimentAssignments, ingredients, locations, memberships, menuItems, organizations, packSizes, recipeLines, stockMovements } from "../lib/db/schema";
+import { UX_EXPERIMENT } from "../lib/experiments/assignments";
 import { confirmImport, parseCsv, prepareImport, previewImport } from "../lib/imports";
 import { zonedTimeToUtc } from "../lib/imports/time";
 import { approveCount, saveCountEntries, startCount, submitCount } from "../lib/counts";
@@ -119,6 +120,15 @@ async function main() {
         .insert(memberships)
         .values({ userId, locationId: SEED_LOCATION.id, role: user.role })
         .onConflictDoUpdate({ target: [memberships.userId, memberships.locationId], set: { role: user.role } });
+      // The demo accounts show the usual app (Version A) in the UX experiment, so
+      // demos and the screenshot spec do not depend on a random draw (DECISIONS.md 104).
+      await db
+        .insert(experimentAssignments)
+        .values({ userId, experiment: UX_EXPERIMENT, variant: "A", source: "override" })
+        .onConflictDoUpdate({
+          target: [experimentAssignments.userId, experimentAssignments.experiment],
+          set: { variant: "A", source: "override" },
+        });
       if (user.role === "owner") ownerId = userId;
       userIdByRole.set(user.role, userId);
       console.log(`User: ${user.email} (${user.role})`);
