@@ -20,7 +20,7 @@ Rules:
 
 **Current stage: 6 (Pilot)** (stages 0 to 5 are merged, 18 Nov: the MVP's manual paths are complete; stage 4's offline counting is merged too, 20 Nov. Stage 6's "Before the pilot" block is merged; its other tasks wait for a pilot restaurant (`NEXT_STEPS_FOR_FILIPPO.md`, section 1). Stage 7's four items are merged, 20 and 21 Nov. Still open: stage 5's real-phone install check (section 2); the AI blocks of stages 2, 3 and 5, parked until `ANTHROPIC_API_KEY` exists (section 3); e-mail sending, waiting for the Resend key (section 4). **Now: stage 8 (A/B test of the UX)**, planned 7 Dec in `docs/ab-test/PLAN.md`; Filippo checked the plan and started it on 7 Dec, branch `ab-test-ux`)
 
-**Now working on:** stage 8, task 1.2 (owner-only override in Settings → Experiment). Logic and Server Actions are on `ab-test-ux`; the Settings card is with a `ui-builder` sub-agent in its own worktree (branch name in its report).
+**Now working on:** stage 8, task 1.2 (owner-only override in Settings → Experiment). Logic and Server Actions are on `ab-test-ux`; the Settings card is with a `ui-builder` sub-agent in worktree `C:/Users/iceph/stoq-worktrees/experiment-card`, branch `ui-experiment-card` (made by hand: Claude Code's own worktree setup fails on this machine).
 
 ## Stage 0: Setup
 
