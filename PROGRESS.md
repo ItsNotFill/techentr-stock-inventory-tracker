@@ -18,9 +18,9 @@ Rules:
 - Every session starts with `git status`, `git worktree list` and the "Now working on" line; half-done work and leftover worktrees are finished or cleaned up first.
 - Things only Filippo can do are listed in `NEXT_STEPS_FOR_FILIPPO.md`.
 
-**Current stage: 6 (Pilot)** (stages 0 to 5 are merged, 18 Nov: the MVP's manual paths are complete; stage 4's offline counting is merged too, 20 Nov. Stage 6's "Before the pilot" block is merged; its other tasks wait for a pilot restaurant (`NEXT_STEPS_FOR_FILIPPO.md`, section 1). Stage 7's four items are merged, 20 and 21 Nov. Still open: stage 5's real-phone install check (section 2); the AI blocks of stages 2, 3 and 5, parked until `ANTHROPIC_API_KEY` exists (section 3); e-mail sending, waiting for the Resend key (section 4). **Now: stage 8 (A/B test of the UX)**, planned 7 Dec in `docs/ab-test/PLAN.md`; Filippo checked the plan and started it on 7 Dec, branch `ab-test-ux`)
+**Current stage: 6 (Pilot)** (stages 0 to 5 are merged, 18 Nov: the MVP's manual paths are complete; stage 4's offline counting is merged too, 20 Nov. Stage 6's "Before the pilot" block is merged; its other tasks wait for a pilot restaurant (`NEXT_STEPS_FOR_FILIPPO.md`, section 1). Stage 7's four items are merged, 20 and 21 Nov. Still open: stage 5's real-phone install check (section 2); the AI blocks of stages 2, 3 and 5, parked until `ANTHROPIC_API_KEY` exists (section 3); e-mail sending, waiting for the Resend key (section 4). Stage 8 (A/B test of the UX) is built and merged, 7 Dec; its sessions with participants wait for Filippo, section 1)
 
-**Now working on:** stage 8, whole-stage review (reviewer sub-agent) on branch `ab-test-ux`, then merge to `main`.
+**Now working on:** nothing. Stage 8 is built and merged (7 Dec); the sessions with participants wait for Filippo (`NEXT_STEPS_FOR_FILIPPO.md`, section 1).
 
 ## Stage 0: Setup
 
@@ -257,8 +257,8 @@ SPEC.md gives this stage no done check.
 - [x] Seed test accounts testA1, testA2, testB1, testB2 @pizzeria-demo.example.com, fixed to their variant.
 - [x] Playwright e2e: the four tasks in both versions, events recorded, results page shows them.
 - [x] Screenshots of Version B (phone and desktop) in docs/screenshots/ab-test.
-- [ ] Reviewer check, merge to main, live check.
+- [x] Reviewer check, merge to main, live check.
 - [x] "A/B test" section in NEXT_STEPS_FOR_FILIPPO.md: running a session, switching variants, reading results, exporting CSV.
-- [ ] Ownership: Opus for schema, tracking and results logic; ui-builder (Sonnet) for screens. WIP commit at least every 20 minutes.
+- [x] Ownership: Opus for schema, tracking and results logic; ui-builder (Sonnet) for screens. WIP commit at least every 20 minutes.
 
 **Done when:** Both versions run, users are assigned at random, the four tasks are logged in both, and the results page and CSV export show A vs B.

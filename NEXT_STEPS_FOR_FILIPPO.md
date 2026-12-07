@@ -224,3 +224,12 @@ The demo restaurant already holds the worked example from the spec: opening stoc
 - Checked: 264 tests (nothing sent twice, a failed or key-less run is retried, two runs at once send once) and browser tests (switches, previews, a manager cannot open them). The reviewer agent returned OK; its notes are fixed or written down (DECISIONS.md 99).
 - Waiting on you: nothing is sent until you add the Resend key and the cron secret (section 4 above). Until then each run shows "not sent" in Settings.
 - Next for the agents: all four stage 7 items are done. What is left needs you: a pilot restaurant, the phone check, the Claude API key, the e-mail key.
+
+### Stage 8, A/B test of the UX (2026-12-07)
+
+- Built: **Version B**, a "Today" screen with the four jobs of the day, each a step-by-step flow (import sales, log a delivery, check losses, count stock by storage area), on phone and desktop. Version A is the app as it was, plus an **Experiment** card in Settings. Each person gets one version at random and keeps it.
+- Built for the study: timing of the four tasks with errors and give-ups, an in-app questionnaire (`/survey`), a results page with CSV downloads, `npm run ab:participant` for fresh accounts, and the test kit in `docs/ab-test` (protocol, task sheet, SUS, results template).
+- Checked: 295 tests, and browser tests that do all four tasks in both versions and check the results page counts both people. The reviewer agent returned OK; its notes are minor (below).
+- Good to know: an A participant who types a `/today` address by hand reaches the B screens; nothing links there, so in a supervised session it does not happen.
+- Waiting on you: the sessions themselves (section 1 above).
+

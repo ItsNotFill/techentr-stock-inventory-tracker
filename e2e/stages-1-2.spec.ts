@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "../lib/db/schema";
-import { deleteRestaurantData } from "../tests/helpers/db";
+import { deleteRestaurantData, fixTestVariant } from "../tests/helpers/db";
 
 /**
  * Stages 1 and 2 through the real screens: log in, set up a restaurant, add an
@@ -40,6 +40,8 @@ test.beforeAll(async () => {
   });
   if (error || !data.user) throw new Error(`Could not create the e2e user: ${error?.message}`);
   owner.id = data.user.id;
+  // This spec walks Version A of the UX experiment (DECISIONS.md 104).
+  await fixTestVariant(owner.id, "A");
 });
 
 test.afterAll(async () => {
@@ -207,6 +209,9 @@ test("an owner sets up a restaurant, ingredients, a menu with recipes, and invit
   });
 
   await test.step("the invited person opens the link, chooses a password and is in as staff", async () => {
+    const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
+    const staffUser = data?.users.find((user) => user.email === invited.email);
+    if (staffUser) await fixTestVariant(staffUser.id, "A");
     const context = await browser.newContext();
     const staffPage = await context.newPage();
     await staffPage.goto(inviteLink);
