@@ -78,7 +78,7 @@ export async function importReceiptAction(formData: FormData): Promise<ReceiptIm
     const result = await withUser(async (tx) => {
       const prepared = await prepareReceiptImport(tx, membership.locationId, membership.timezone, input);
       const imported = await confirmImport(tx, membership.locationId, membership.userId, {
-        fileName: null,
+        fileName: `End-of-day report ${input.businessDate} (photo)`,
         prepared,
         photo: { path, businessDate: input.businessDate },
       });
