@@ -3,7 +3,7 @@ import type { Tx } from "@/lib/db/rls";
 import { susResponses, uxEvents, type MemberRole } from "@/lib/db/schema";
 import { UX_EXPERIMENT } from "@/lib/experiments/assignments";
 import { listTeam } from "@/lib/team";
-import { SEED_USERS } from "@/scripts/seed/data";
+import { AB_DEFAULT_PARTICIPANTS, participantEmail, SEED_USERS } from "@/scripts/seed/data";
 import { buildAttempts, variantStats, type StatEvent, type VariantStats } from "./stats";
 
 /**
@@ -13,7 +13,7 @@ import { buildAttempts, variantStats, type StatEvent, type VariantStats } from "
  */
 
 export type ResultsOptions = {
-  /** Leave out the seeded demo accounts and the location's owners (who run the sessions). */
+  /** Leave out the seeded demo and practice accounts and the location's owners (who run the sessions). */
   excludeDemoAndOwners: boolean;
 };
 
@@ -27,9 +27,14 @@ export type ExperimentResults = {
   excludedUsers: number;
 };
 
-const DEMO_EMAILS = new Set(SEED_USERS.map((user) => user.email.toLowerCase()));
+/** The seeded demo accounts and the four A/B practice accounts (testA1 ... testB2). */
+const DEMO_EMAILS = new Set(
+  [...SEED_USERS.map((user) => user.email), ...AB_DEFAULT_PARTICIPANTS.map((p) => participantEmail(p.name))].map((email) =>
+    email.toLowerCase(),
+  ),
+);
 
-/** Users to leave out: demo accounts and owners of this location. Pure, for tests. */
+/** Users to leave out: demo and practice accounts, and owners of this location. Pure, for tests. */
 export function excludedUserIds(team: { userId: string; email: string; role: MemberRole }[]): Set<string> {
   return new Set(
     team.filter((member) => member.role === "owner" || DEMO_EMAILS.has(member.email.toLowerCase())).map((member) => member.userId),

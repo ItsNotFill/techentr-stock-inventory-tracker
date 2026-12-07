@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { and, eq, sql } from "drizzle-orm";
 import { locations, memberships, organizations, type Variant } from "../../lib/db/schema";
+import { participantEmail } from "./data";
 import { seedRestaurant } from "./restaurant";
 import { ensureSeedUser, fixVariant, type SeedDb } from "./setup";
 
@@ -16,12 +17,7 @@ import { ensureSeedUser, fixVariant, type SeedDb } from "./setup";
 export const AB_ORGANIZATION = { id: "5eed0000-0000-4000-8000-0000000000ab", name: "A/B test" };
 export const AB_RESEARCHER_EMAIL = "ab-researcher@pizzeria-demo.example.com";
 export const AB_TIMEZONE = "Europe/Amsterdam";
-export const AB_DEFAULT_PARTICIPANTS: { name: string; variant: Variant }[] = [
-  { name: "testA1", variant: "A" },
-  { name: "testA2", variant: "A" },
-  { name: "testB1", variant: "B" },
-  { name: "testB2", variant: "B" },
-];
+export { AB_DEFAULT_PARTICIPANTS, participantEmail } from "./data";
 
 /**
  * What is missing at each participant restaurant's closing count. House red
@@ -36,7 +32,6 @@ export const AB_MISSING: Record<string, string> = {
   Parmesan: "100",
 };
 
-export const participantEmail = (name: string) => `${name}@pizzeria-demo.example.com`;
 
 /** The organization and the researcher, who owns every test restaurant. Returns the researcher's id. */
 export async function ensureAbOrganization(db: SeedDb, supabase: SupabaseClient, password: string): Promise<string> {

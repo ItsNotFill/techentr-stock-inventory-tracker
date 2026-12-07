@@ -1,4 +1,5 @@
 import type { BaseUnit, MemberRole } from "../../lib/db/schema/enums";
+import type { Variant } from "../../lib/db/schema/experiments";
 
 // The pizzeria example from SPEC.md. Fixed ids make the seed repeatable:
 // running it again updates the same rows instead of adding new ones.
@@ -19,6 +20,21 @@ export const SEED_USERS: { email: string; role: MemberRole }[] = [
   { email: "owner@pizzeria-demo.example.com", role: "owner" },
   { email: "manager@pizzeria-demo.example.com", role: "manager" },
   { email: "staff@pizzeria-demo.example.com", role: "staff" },
+];
+
+export const participantEmail = (name: string) => `${name}@pizzeria-demo.example.com`;
+
+/**
+ * The A/B test's four seeded accounts (DECISIONS.md 106): for practice runs
+ * and demos, fixed to their version. Real participants get fresh accounts
+ * from `npm run ab:participant`; the results leave these four out with the
+ * demo accounts.
+ */
+export const AB_DEFAULT_PARTICIPANTS: { name: string; variant: Variant }[] = [
+  { name: "testA1", variant: "A" },
+  { name: "testA2", variant: "A" },
+  { name: "testB1", variant: "B" },
+  { name: "testB2", variant: "B" },
 ];
 
 export type SeedIngredient = {

@@ -169,8 +169,10 @@ describe("results exports", () => {
       { userId: "o", email: "boss@example.com", role: "owner" },
       { userId: "d", email: "Staff@pizzeria-demo.example.com", role: "staff" },
       { userId: "t", email: "testA1@pizzeria-demo.example.com", role: "manager" },
+      { userId: "p", email: "testP1@pizzeria-demo.example.com", role: "manager" },
+      { userId: "n", email: "testB3@pizzeria-demo.example.com", role: "manager" },
     ]);
-    expect([...excluded].sort()).toEqual(["d", "o"]);
+    expect([...excluded].sort()).toEqual(["d", "o", "t"]);
   });
 });
 
