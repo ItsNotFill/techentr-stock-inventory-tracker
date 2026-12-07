@@ -1,5 +1,6 @@
 import { getMyVariant } from "@/lib/experiments/current";
 import { AppNav } from "./app-nav";
+import { BNav } from "./b-nav";
 
 /**
  * Picks the navigation for the user's version of the app in the UX
@@ -16,8 +17,7 @@ export async function ShellNav() {
   const variant = (await getMyVariant()) ?? "A";
   return (
     <div className="contents" data-variant={variant}>
-      {/* Version B's own navigation (tab bar on every screen size) replaces this in task 2.1. */}
-      <AppNav />
+      {variant === "B" ? <BNav /> : <AppNav />}
     </div>
   );
 }

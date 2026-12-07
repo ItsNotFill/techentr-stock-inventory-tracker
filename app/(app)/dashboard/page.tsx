@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DashboardMetrics, DashboardNotices } from "@/components/dashboard/dashboard-cards";
@@ -13,6 +14,7 @@ import { requireMembership } from "@/lib/auth/membership";
 import { canManage, canSeeMoney, ROLE_LABELS } from "@/lib/auth/roles";
 import { getDashboard } from "@/lib/dashboard";
 import { withUser } from "@/lib/db/client";
+import { getMyVariant } from "@/lib/experiments/current";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -34,6 +36,8 @@ export default function DashboardPage() {
 }
 
 async function DashboardContent() {
+  // Version B has no dashboard: its home is Today (DECISIONS.md 102).
+  if ((await getMyVariant()) === "B") redirect("/today");
   const membership = await requireMembership();
   const manager = canManage(membership.role);
   const data = await withUser((tx) => getDashboard(tx, membership.locationId, { withMoney: canSeeMoney(membership.role) }));
