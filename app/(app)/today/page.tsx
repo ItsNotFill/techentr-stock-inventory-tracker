@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ChevronRight, ClipboardCheck, FileUp, History, PackagePlus, ScanSearch, Trash2, Truck, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
+import { OwnerCharts } from "@/components/dashboard/owner-charts-section";
 import { PageHeader } from "@/components/page-header";
 import { CardsSkeleton } from "@/components/page-skeleton";
 import { JobCard } from "@/components/today/job-card";
@@ -58,7 +59,8 @@ async function TodayContent() {
   const others = OTHER_TASKS.filter((task) => manager || !task.managerOnly);
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <PageHeader title={membership.locationName} description={date} />
 
       <section aria-label="Progress" className="flex flex-col gap-2">
@@ -119,6 +121,9 @@ async function TodayContent() {
           ))}
         </ul>
       </section>
+      </div>
+      {/* Owners only: the charts sit below the jobs (stage 9). */}
+      {membership.role === "owner" ? <OwnerCharts locationId={membership.locationId} timezone={membership.timezone} version="B" /> : null}
     </div>
   );
 }
