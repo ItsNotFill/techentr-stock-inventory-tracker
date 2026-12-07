@@ -16,6 +16,16 @@ The app turns a restaurant's sales into the ingredients they should have used, c
 
 Everyone shares the same demo restaurant, so what you change, others see. Undo an import when you are done, and reject a test count instead of approving it.
 
+**Team logins for both versions of the app.** Two more restaurants, each with its own copy of the pizzeria: **Trattoria A** shows the usual app (Version A), **Trattoria B** the "Today" checklist with step-by-step jobs (Version B). One password for all six; Filippo shares it separately.
+
+| Role | Version A (Trattoria A) | Version B (Trattoria B) |
+| --- | --- | --- |
+| Owner | `owner.a@team.example.com` | `owner.b@team.example.com` |
+| Manager | `manager.a@team.example.com` | `manager.b@team.example.com` |
+| Staff | `staff.a@team.example.com` | `staff.b@team.example.com` |
+
+To reset the six passwords or recreate the accounts: `npm run team:accounts -- <password>` (never deletes anything). These restaurants are not part of the A/B test's results.
+
 **A short tour** (log in as owner or manager; a new restaurant's Dashboard lists the first six steps):
 
 1. **Ingredients.** Everything the pizzeria buys, with cost per kg or unit, pack sizes (a 1 kg bag, a 25 kg sack) and a reorder point. Open Mozzarella to see the details.
