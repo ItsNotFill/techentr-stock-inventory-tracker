@@ -15,6 +15,7 @@
     "db:seed": "tsx scripts/seed.ts",
     "db:check": "tsx scripts/check-db.ts",
     "ab:participant": "tsx scripts/ab-participant.ts",
+    "team:accounts": "tsx scripts/team-accounts.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
