@@ -20,7 +20,7 @@ Rules:
 
 **Current stage: 6 (Pilot)** (stages 0 to 5 are merged, 18 Nov: the MVP's manual paths are complete; stage 4's offline counting is merged too, 20 Nov. Stage 6's "Before the pilot" block is merged; its other tasks wait for a pilot restaurant (`NEXT_STEPS_FOR_FILIPPO.md`, section 1). Stage 7's four items are merged, 20 and 21 Nov. Still open: stage 5's real-phone install check (section 2); the AI blocks of stages 2, 3 and 5, parked until `ANTHROPIC_API_KEY` exists (section 3); e-mail sending, waiting for the Resend key (section 4). **Now: stage 8 (A/B test of the UX)**, planned 7 Dec in `docs/ab-test/PLAN.md`; Filippo checked the plan and started it on 7 Dec, branch `ab-test-ux`)
 
-**Now working on:** stage 8 screens with two `ui-builder` agents: Today checklist, flow frame, Check losses and Log delivery flows in worktree `C:/Users/iceph/stoq-worktrees/b-today` (branch `ui-b-today`, preview port 3001); results page, CSV export and SUS form in `C:/Users/iceph/stoq-worktrees/results` (branch `ui-results`, preview port 3002).
+**Now working on:** stage 8, Version B's Import sales and Count stock flows (`ui-builder`, worktree `C:/Users/iceph/stoq-worktrees/b-flows`, branch `ui-b-flows`, preview port 3001). Main agent meanwhile: e2e spec for the four tasks in both versions.
 
 ## Stage 0: Setup
 
@@ -222,34 +222,34 @@ SPEC.md gives this stage no done check.
 2. Version B, Today checklist and guided flows (Basil kitchen theme):
 
 - [x] No sidebar; bottom tab bar with icons and text labels on every screen size: Today, Stock, Reports, Setup. Desktop: content centred at phone-like width.
-- [ ] Today: date and restaurant, progress bar ("2 of 4 done"), daily jobs in order: Import yesterday's sales; Log deliveries (with "No delivery today"); Count stock; Check losses. Ticks come from real data for today, with the time. The next open job is highlighted with a big Start button; jobs can run out of order. Below: "Other tasks" (Log waste, Add ingredient, Stock history).
+- [x] Today: date and restaurant, progress bar ("2 of 4 done"), daily jobs in order: Import yesterday's sales; Log deliveries (with "No delivery today"); Count stock; Check losses. Ticks come from real data for today, with the time. The next open job is highlighted with a big Start button; jobs can run out of order. Below: "Other tasks" (Log waste, Add ingredient, Stock history).
 - [ ] Every job is a guided flow: one step per screen, "Step x of n", progress bar, big Back/Next in a fixed bottom bar, plain language, only the fields the step needs.
   - [ ] Import sales: file → check columns → confirm → done.
-  - [ ] Log delivery: ingredient → pack and quantity → add another or finish → done.
+  - [x] Log delivery: ingredient → pack and quantity → add another or finish → done.
   - [ ] Count stock: one ingredient per screen, grouped by storage area, "Item 4 of 12", BLIND (never show expected amounts), pack and loose entry, skip and return, review list, submit.
-  - [ ] Check losses: top 3 ingredients by euro loss from the last approved count with one-line explanations, then "Open full report".
+  - [x] Check losses: top 3 ingredients by euro loss from the last approved count with one-line explanations, then "Open full report".
   - [ ] Each flow ends on a Done screen back to Today with the job ticked.
-- [ ] Stock = ingredients and levels. Reports = unexplained usage, history, experiment results. Setup = ingredients, menu and recipes, suppliers, locations, team, settings.
-- [ ] Version A stays exactly as it is, including its icon-only bottom bar on phones. Don't improve A during this work.
+- [x] Stock = ingredients and levels. Reports = unexplained usage, history, experiment results. Setup = ingredients, menu and recipes, suppliers, locations, team, settings.
+- [x] Version A stays exactly as it is, including its icon-only bottom bar on phones. Don't improve A during this work.
 
 3. Event tracking:
 
 - [x] Table ux_events (id, user_id, location_id, experiment, variant, event, task, screen, created_at, meta jsonb), RLS, inserted via a Server Action, no personal data in meta.
-- [ ] Events: screen_view, task_started, task_completed, task_error, task_abandoned; in B also step_viewed.
+- [x] Events: screen_view, task_started, task_completed, task_error, task_abandoned; in B also step_viewed.
 - [x] Tasks: import_sales, log_delivery, count_stock (count submitted), find_top_loss (opening the detail of the largest euro loss in the last approved count).
 - [x] Duration = task_completed minus the latest task_started for that user and task.
 
 4. Results page (owner only, Reports → Experiment, both versions):
 
-- [ ] Per variant: users; per task completion rate, median and mean time, errors per attempt, abandon rate; bar chart of median time per task, A vs B.
-- [ ] Note "Too few users for a reliable conclusion" under 10 users per variant.
-- [ ] Export CSV: raw ux_events and a per-user summary. Toggle to exclude demo and owner accounts.
+- [x] Per variant: users; per task completion rate, median and mean time, errors per attempt, abandon rate; bar chart of median time per task, A vs B.
+- [x] Note "Too few users for a reliable conclusion" under 10 users per variant.
+- [x] Export CSV: raw ux_events and a per-user summary. Toggle to exclude demo and owner accounts.
 
 5. Test kit (`docs/ab-test/`):
 
 - [x] protocol.md: hypothesis, random assignment, the four tasks with exact instructions on the demo restaurant, running a session, resetting demo data.
 - [x] task-sheet.md for participants.
-- [ ] sus.md: System Usability Scale (10 questions) and scoring; in-app SUS form after the tasks (table sus_responses), average SUS per variant on the results page. (Document written; ticks when the form is merged.)
+- [x] sus.md: System Usability Scale (10 questions) and scoring; in-app SUS form after the tasks (table sus_responses), average SUS per variant on the results page.
 - [x] results-template.md for the course report.
 
 6. Finish:
@@ -258,7 +258,7 @@ SPEC.md gives this stage no done check.
 - [ ] Playwright e2e: the four tasks in both versions, events recorded, results page shows them.
 - [ ] Screenshots of Version B (phone and desktop) in docs/screenshots/ab-test.
 - [ ] Reviewer check, merge to main, live check.
-- [ ] "A/B test" section in NEXT_STEPS_FOR_FILIPPO.md: running a session, switching variants, reading results, exporting CSV.
+- [x] "A/B test" section in NEXT_STEPS_FOR_FILIPPO.md: running a session, switching variants, reading results, exporting CSV.
 - [ ] Ownership: Opus for schema, tracking and results logic; ui-builder (Sonnet) for screens. WIP commit at least every 20 minutes.
 
 **Done when:** Both versions run, users are assigned at random, the four tasks are logged in both, and the results page and CSV export show A vs B.

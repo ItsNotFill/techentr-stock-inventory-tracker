@@ -52,7 +52,7 @@ Aim for at least 10 people per version (about 20 to 24 in all). Under 10 per ver
 
 **Switching a version by hand:** as the owner of a restaurant, **Settings** → **Experiment** lists the team with their version. You can set someone to A or B, or reset them so they get a new random draw on their next visit. To make a new account that is fixed to a version from the start, run `npm run ab:participant -- A` (or `-- B`).
 
-**Reading the results:** log in as `ab-researcher@pizzeria-demo.example.com` (seed password). This account owns every test restaurant. Open **Reports** → **Experiment** and switch on **Exclude demo and owner accounts**. It shows per version and per task the completion rate, median and mean time, errors and give-ups, a chart, and the average SUS score. **Download CSV** gives the raw events and a per-participant summary. Participants appear as P01, P02, ..., never by e-mail. For the course report, fill in `docs/ab-test/results-template.md`.
+**Reading the results:** log in as `ab-researcher@pizzeria-demo.example.com` (seed password). This account owns every test restaurant. Open **Reports** → **Experiment results** (in Version A: **Settings** → **Experiment** → **See the results**) and keep **Leave out demo and owner accounts** switched on. It shows per version and per task the completion rate, median and mean time, errors and give-ups, a chart, and the average SUS score. **Download events (CSV)** and **Download per-person summary (CSV)** give the raw data. Participants appear as P01, P02, ..., never by e-mail. For the course report, fill in `docs/ab-test/results-template.md`.
 
 ### 2. Find a pilot restaurant (stage 6)
 

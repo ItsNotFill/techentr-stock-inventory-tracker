@@ -1,6 +1,6 @@
 # A/B test results: template for the course report
 
-Fill in the brackets. The figures come from Reports → Experiment (with "Exclude demo and owner accounts" on) and the two CSV exports. See [protocol.md](protocol.md) for how the sessions were run.
+Fill in the brackets. The figures come from Reports → Experiment (with "Leave out demo and owner accounts" on) and the two CSV exports. See [protocol.md](protocol.md) for how the sessions were run.
 
 ## 1. Question and hypothesis
 

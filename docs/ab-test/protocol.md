@@ -47,7 +47,7 @@ A fair coin will rarely give exactly equal groups. If near the end one version i
    ```
 
    It prints the new account's e-mail address, for example `testP1@pizzeria-demo.example.com`. The password is the seed password in `.env.seed.local`.
-5. **Do a practice run in each version** with the seeded practice accounts `testA1` (Version A) and `testB1` (Version B), same password. The results leave out these four practice accounts (`testA1`, `testA2`, `testB1`, `testB2`) when "Exclude demo and owner accounts" is on. Never use them for a real participant.
+5. **Do a practice run in each version** with the seeded practice accounts `testA1` (Version A) and `testB1` (Version B), same password. The results leave out these four practice accounts (`testA1`, `testA2`, `testB1`, `testB2`) while "Leave out demo and owner accounts" is on (the default). Never use them for a real participant.
 
 ## Each session (about 20 minutes)
 
@@ -83,9 +83,9 @@ Each task's clock starts on its first screen: in Version A the Import, Deliverie
 ## After all sessions: reading the results
 
 1. Log in as `ab-researcher@pizzeria-demo.example.com` (seed password). This account owns every test restaurant.
-2. Open **Reports → Experiment**. Switch on **Exclude demo and owner accounts**: this leaves out the researcher, the demo accounts and the four practice accounts.
+2. Open **Settings → Experiment → See the results** (the researcher uses Version A; in Version B it is **Reports → Experiment results**). Keep **Leave out demo and owner accounts** switched on: it leaves out the researcher, the demo accounts and the four practice accounts.
 3. The page shows per version: participants, and per task the completion rate, median and mean time, errors per attempt and abandon rate, a chart of median times, and the average SUS score.
-4. **Export** both CSV files: the raw events and the per-participant summary. Participants appear as P01, P02, ... (in the order they started), never by e-mail.
+4. **Download** both CSV files (**Download events (CSV)** and **Download per-person summary (CSV)**): the raw events and the per-participant summary. Participants appear as P01, P02, ... (in the order they started), never by e-mail.
 5. Fill in [results-template.md](results-template.md) for the report.
 
 ## Resetting the data
