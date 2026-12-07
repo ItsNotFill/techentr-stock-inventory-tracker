@@ -507,6 +507,24 @@ DECISIONS.md 99. Enum `email_kind`: `weekly_summary`, `low_stock`.
 
 Unique: `(location_id, kind, period)`, so a cron job that runs twice sends once (a run claims its row before sending; a skipped, failed or stalled row of the same period can be claimed again). Index: `(location_id, kind, created_at)`. Members read it (Settings shows the last send). The app role has `SELECT` only: the cron jobs write it through the admin connection, which they use for nothing else but listing each location's recipients.
 
+### A/B test of the UX (stage 8)
+
+DECISIONS.md 100 and 101. Plan: `docs/ab-test/PLAN.md`.
+
+#### `experiment_assignments`
+
+Which version of the app a user sees. Per user, not per location: someone in two restaurants sees one version.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `user_id` | uuid, not null, FK `auth.users.id` on delete cascade | |
+| `experiment` | text, not null | `ux-v1` |
+| `variant` | text, not null, check in `A`, `B` | |
+| `source` | text, not null, default `random`, check in `random`, `override` | `override`: set by an owner or by the seed script |
+| `assigned_at` | timestamptz, default now | |
+
+PK: `(user_id, experiment)`. Not a tenant table, so the policies look at the user instead of a `location_id`. A user reads their own row and inserts it with `source = 'random'` (the draw on their first visit; `ON CONFLICT DO NOTHING`, so two tabs at once keep the first draw). An owner reads, inserts, updates and deletes (resets) the rows of anyone who belongs to a location they own. Nobody else sees a row.
+
 ## Ledger rules
 
 All of this lives in `lib/ledger` and the undo function. No other code writes to `stock_movements`.

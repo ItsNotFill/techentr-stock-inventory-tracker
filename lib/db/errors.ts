@@ -21,3 +21,8 @@ export function isUniqueViolation(error: unknown): boolean {
 export function isForeignKeyViolation(error: unknown): boolean {
   return postgresCode(error) === "23503";
 }
+
+/** A row-level security policy refused a write ("new row violates row-level security policy"). */
+export function isRlsViolation(error: unknown): boolean {
+  return postgresCode(error) === "42501";
+}
