@@ -247,10 +247,10 @@ SPEC.md gives this stage no done check.
 
 5. Test kit (`docs/ab-test/`):
 
-- [ ] protocol.md: hypothesis, random assignment, the four tasks with exact instructions on the demo restaurant, running a session, resetting demo data.
-- [ ] task-sheet.md for participants.
-- [ ] sus.md: System Usability Scale (10 questions) and scoring; in-app SUS form after the tasks (table sus_responses), average SUS per variant on the results page.
-- [ ] results-template.md for the course report.
+- [x] protocol.md: hypothesis, random assignment, the four tasks with exact instructions on the demo restaurant, running a session, resetting demo data.
+- [x] task-sheet.md for participants.
+- [ ] sus.md: System Usability Scale (10 questions) and scoring; in-app SUS form after the tasks (table sus_responses), average SUS per variant on the results page. (Document written; ticks when the form is merged.)
+- [x] results-template.md for the course report.
 
 6. Finish:
 
