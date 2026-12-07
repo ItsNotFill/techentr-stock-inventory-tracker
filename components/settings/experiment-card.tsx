@@ -44,7 +44,12 @@ export function ExperimentCard({ rows }: { rows: ExperimentRow[] }) {
           Today checklist with step-by-step tasks. New people get one at random on their first visit.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-4">
+        <div>
+          <Button variant="outline" className="min-h-11 w-full sm:w-auto" asChild>
+            <Link href="/reports/experiment">See the results</Link>
+          </Button>
+        </div>
         <div className="hidden md:block">
           <Table>
             <TableHeader>
