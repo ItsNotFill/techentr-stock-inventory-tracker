@@ -20,7 +20,7 @@ Rules:
 
 **Current stage: 6 (Pilot)** (stages 0 to 5 are merged, 18 Nov: the MVP's manual paths are complete; stage 4's offline counting is merged too, 20 Nov. Stage 6's "Before the pilot" block is merged; its other tasks wait for a pilot restaurant (`NEXT_STEPS_FOR_FILIPPO.md`, section 1). Stage 7's four items are merged, 20 and 21 Nov. Still open: stage 5's real-phone install check (section 2); the AI blocks of stages 2, 3 and 5, parked until `ANTHROPIC_API_KEY` exists (section 3); e-mail sending, waiting for the Resend key (section 4). **Now: stage 8 (A/B test of the UX)**, planned 7 Dec in `docs/ab-test/PLAN.md`; Filippo checked the plan and started it on 7 Dec, branch `ab-test-ux`)
 
-**Now working on:** stage 8, task 1.3 (variant read once in the shell layout), branch `ab-test-ux`, main agent (no worktree).
+**Now working on:** nothing. Section 1 (variant assignment) is done; next is section 2, Version B's shell (tab bar Today, Stock, Reports, Setup).
 
 ## Stage 0: Setup
 
@@ -217,7 +217,7 @@ SPEC.md gives this stage no done check.
 
 - [x] Table experiment_assignments (user_id, experiment, variant 'A'|'B', assigned_at), RLS. First login in experiment "ux-v1": random 50/50, kept.
 - [x] Owner-only override in Settings → Experiment (set any user's variant, reset assignment).
-- [ ] Variant read once in the shell layout; both versions share all Server Actions, queries and lib/ code.
+- [x] Variant read once in the shell layout; both versions share all Server Actions, queries and lib/ code.
 
 2. Version B, Today checklist and guided flows (Basil kitchen theme):
 
