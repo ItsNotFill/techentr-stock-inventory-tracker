@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChevronRight, ClipboardCheck, FileUp, History, PackagePlus, ScanSearch, Trash2, Truck, type LucideIcon } from "lucide-react";
+import { ChevronRight, ClipboardCheck, ClipboardList, FileUp, History, PackagePlus, ScanSearch, Trash2, Truck, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { OwnerCharts } from "@/components/dashboard/owner-charts-section";
@@ -25,6 +25,7 @@ const JOBS: Record<TodayJobKey, JobInfo> = {
 
 const OTHER_TASKS = [
   { icon: Trash2, title: "Log waste", description: "Record what was thrown away.", href: "/waste", managerOnly: false },
+  { icon: ClipboardList, title: "Approve counts", description: "Check the counts staff submitted.", href: "/count", managerOnly: true },
   { icon: PackagePlus, title: "Add ingredient", description: "Add something new to your stock list.", href: "/ingredients/new", managerOnly: true },
   { icon: History, title: "Stock history", description: "See every change to an ingredient.", href: "/history", managerOnly: true },
 ] satisfies { icon: LucideIcon; title: string; description: string; href: string; managerOnly: boolean }[];

@@ -269,7 +269,7 @@ Planned 7 Dec with Filippo. Teammates should be able to try every part of the ap
 
 - [x] Team logins: Trattoria A (Version A) and Trattoria B (Version B), `npm run team:accounts -- <password>`.
 - [x] Team demo data: per restaurant an owner, a manager and three staff; three weeks of daily sales, deliveries and waste by different staff, weekly approved counts; a count waiting for approval and one in progress; suppliers with a received and an open purchase order; prep recipes (tomato sauce, pizza dough) in the pizza recipes; a reset option. A/B participant restaurants stay unchanged. Done 8 Dec: `scripts/seed/team-history.ts`, run by `npm run team:accounts -- <password> [--reset]`.
-- [ ] Tour sheet for teammates (both versions, each role).
+- [x] Tour sheet for teammates (both versions, each role): `docs/team-tour.md`. Version B managers had no way to the waiting counts: "Approve counts" added to Today's other tasks.
 - [x] Owner charts on the owner's landing page (Dashboard in A, Today in B; managers and staff unchanged, so the A/B test is not affected): sales and food cost per week, unexplained usage per count, waste per week by reason, purchases against ingredient cost of sales.
 - [ ] Ten printable test receipts (end-of-day reports in four made-up till layouts, with awkward cases and a totals-only one) with an answer key each.
 - [ ] Receipt reading: Tesseract in the browser with image clean-up, line parser, fuzzy match to menu items; accuracy check against the ten receipts.
