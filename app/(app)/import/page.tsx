@@ -1,6 +1,8 @@
 import { TrackOnMount } from "@/components/tracking/track";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { ImportFlow } from "@/components/import/import-flow";
 import { ImportHistory } from "@/components/import/import-history";
 import { PageHeader } from "@/components/page-header";
@@ -19,7 +21,11 @@ export default function ImportPage() {
       <PageHeader
         title="Import sales"
         description="Upload a sales export from your POS. Each sale then uses stock through its recipe."
-      />
+      >
+        <Link href="/import/photo" className={buttonVariants({ variant: "outline", size: "lg" })}>
+          Import from a photo
+        </Link>
+      </PageHeader>
       <Suspense fallback={<TableSkeleton />}>
         <ImportContent />
       </Suspense>

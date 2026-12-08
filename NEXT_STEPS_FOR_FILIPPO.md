@@ -16,6 +16,18 @@ The app turns a restaurant's sales into the ingredients they should have used, c
 
 Everyone shares the same demo restaurant, so what you change, others see. Undo an import when you are done, and reject a test count instead of approving it.
 
+**Team logins for both versions of the app.** Two more restaurants, each with its own copy of the pizzeria and three weeks of history (daily sales, deliveries, waste, weekly counts, a count waiting for approval, suppliers and orders): **Trattoria A** shows the usual app (Version A), **Trattoria B** the "Today" checklist with step-by-step jobs (Version B). One password for all ten; Filippo shares it separately. A walk-through per role is in `docs/team-tour.md`.
+
+| Role | Version A (Trattoria A) | Version B (Trattoria B) |
+| --- | --- | --- |
+| Owner | `owner.a@team.example.com` | `owner.b@team.example.com` |
+| Manager | `manager.a@team.example.com` | `manager.b@team.example.com` |
+| Staff | `staff.a@team.example.com` | `staff.b@team.example.com` |
+| Staff | `staff2.a@team.example.com` | `staff2.b@team.example.com` |
+| Staff | `staff3.a@team.example.com` | `staff3.b@team.example.com` |
+
+To reset the passwords: `npm run team:accounts -- <password>`; to start the restaurants over with fresh history, add `--reset` (the old copy is renamed "(old ...)", nothing is deleted). These restaurants are not part of the A/B test's results.
+
 **A short tour** (log in as owner or manager; a new restaurant's Dashboard lists the first six steps):
 
 1. **Ingredients.** Everything the pizzeria buys, with cost per kg or unit, pack sizes (a 1 kg bag, a 25 kg sack) and a reorder point. Open Mozzarella to see the details.
@@ -233,3 +245,10 @@ The demo restaurant already holds the worked example from the spec: opening stoc
 - Good to know: an A participant who types a `/today` address by hand reaches the B screens; nothing links there, so in a supervised session it does not happen.
 - Waiting on you: the sessions themselves (section 1 above).
 
+### Stage 9, team demo and receipt photos (2026-12-08)
+
+- Built: Trattoria A and B with ten team logins and three weeks of history (`npm run team:accounts -- <password> [--reset]`, tour in `docs/team-tour.md`); four owner charts on the landing page; "Approve counts" on Version B's Today; import of an end-of-day report from a photo (Import sales → Import from a photo), read on the phone with Tesseract, no AI key needed.
+- Test receipts: print `docs/receipts/receipts-to-print.pdf`, photograph them, and check accuracy with `npx tsx scripts/receipts/accuracy.ts <folder of photos>` (answers in `docs/receipts/answers.md`). On the digital versions it reads 55 of 55 item lines.
+- Checked: 326 tests, typecheck, lint, e2e for the A/B tasks, owner charts and the photo import; reviewer OK.
+- Different from the plan: no Claude API for receipts (DECISIONS 110). The photo reader downloads about 5 MB the first time, so it needs a connection.
+- Live: https://techentr-stock-inventory-tracker.vercel.app once stage 9 is merged into `main`.

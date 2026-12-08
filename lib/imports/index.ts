@@ -205,7 +205,12 @@ export async function confirmImport(
   tx: Tx,
   locationId: string,
   userId: string,
-  input: { fileName: string | null; prepared: PreparedImport },
+  input: {
+    fileName: string | null;
+    prepared: PreparedImport;
+    /** An end-of-day report read from a photo (lib/receipts): where the photo is stored and the day it covers. */
+    photo?: { path: string; businessDate: string };
+  },
 ): Promise<ImportResult> {
   const { prepared } = input;
   if (prepared.orders.length === 0) {
@@ -216,7 +221,9 @@ export async function confirmImport(
     .insert(salesImports)
     .values({
       locationId,
-      source: "csv",
+      source: input.photo ? "photo" : "csv",
+      photoPath: input.photo?.path ?? null,
+      businessDate: input.photo?.businessDate ?? null,
       status: "confirmed",
       fileName: input.fileName,
       importedBy: userId,
