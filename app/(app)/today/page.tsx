@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
+import { StoqLogo } from "@/components/brand/stoq-logo";
 import { OwnerCharts } from "@/components/dashboard/owner-charts-section";
 import { PageHeader } from "@/components/page-header";
 import { CardsSkeleton } from "@/components/page-skeleton";
@@ -75,15 +76,21 @@ export default function TodayPage() {
   return (
     <Suspense
       fallback={
-        <>
+        <div className="mx-auto flex w-full max-w-2xl flex-col">
+          <TodayLogo />
           <PageHeader title="Today" />
           <CardsSkeleton cards={3} />
-        </>
+        </div>
       }
     >
       <TodayContent />
     </Suspense>
   );
+}
+
+/** The StoQ logo above the restaurant name, with clear space below it. */
+function TodayLogo() {
+  return <StoqLogo width={104} className="mb-4" />;
 }
 
 async function TodayContent() {
@@ -105,7 +112,10 @@ async function TodayContent() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-        <PageHeader title={membership.locationName} description={date} />
+        <div>
+          <TodayLogo />
+          <PageHeader title={membership.locationName} description={date} />
+        </div>
 
         <section aria-label="Progress" className="flex flex-col gap-2">
           <p className="text-base font-semibold text-foreground">

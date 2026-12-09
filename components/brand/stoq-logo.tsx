@@ -34,15 +34,23 @@ function Pair({
   preload,
   unoptimized,
 }: Common & { light: StaticImageData; dark: StaticImageData; width: number }) {
-  const height = Math.round((width * light.height) / light.width);
-  const props = { alt: "StoQ", width, height, unoptimized, style: { width, height: "auto" } } as const;
+  // The box is drawn at the original file's exact ratio. Not `height: auto`: the optimiser rounds
+  // the height of the smaller copy it serves (a 64 px wide mark comes back 70 px tall instead of
+  // 69.3), which would stretch the logo by about 1%. The attributes are the same size rounded.
+  const exactHeight = (width * light.height) / light.width;
+  const props = {
+    width: Math.round(width),
+    height: Math.round(exactHeight),
+    unoptimized,
+    style: { width, height: exactHeight },
+  } as const;
   if (tone === "on-dark") {
-    return <Image src={dark} {...props} preload={preload} className={cn("block shrink-0", className)} />;
+    return <Image src={dark} alt="StoQ" {...props} preload={preload} className={cn("block shrink-0", className)} />;
   }
   return (
     <>
-      <Image src={light} {...props} preload={preload} className={cn("block shrink-0 dark:hidden", className)} />
-      <Image src={dark} {...props} className={cn("hidden shrink-0 dark:block", className)} />
+      <Image src={light} alt="StoQ" {...props} preload={preload} className={cn("block shrink-0 dark:hidden", className)} />
+      <Image src={dark} alt="StoQ" {...props} className={cn("hidden shrink-0 dark:block", className)} />
     </>
   );
 }
@@ -54,5 +62,5 @@ export function StoqLogo({ width, ...rest }: Common & { width: number }) {
 
 /** The mark alone; `height` in CSS pixels. */
 export function StoqMark({ height, ...rest }: Common & { height: number }) {
-  return <Pair light={mark} dark={markLight} width={Math.round((height * mark.width) / mark.height)} {...rest} />;
+  return <Pair light={mark} dark={markLight} width={(height * mark.width) / mark.height} {...rest} />;
 }
