@@ -252,3 +252,11 @@ The demo restaurant already holds the worked example from the spec: opening stoc
 - Checked: 326 tests, typecheck, lint, e2e for the A/B tasks, owner charts and the photo import; reviewer OK.
 - Different from the plan: no Claude API for receipts (DECISIONS 110). The photo reader downloads about 5 MB the first time, so it needs a connection.
 - Live: https://techentr-stock-inventory-tracker.vercel.app once stage 9 is merged into `main`.
+
+## Brand: StoQ (9 Dec)
+
+- The app is called StoQ everywhere users see it: home-screen name, tab titles, landing, login, sign-up, offline screen, e-mails (sent as "StoQ <address>"; `EMAIL_FROM` now only needs the address).
+- Logo files were made from your two WhatsApp images (now `docs/brand/stoq-original-*.jpeg`) by `docs/brand/make-brand.py`. If you get finished artwork, drop it into `public/brand/`, `public/icons/`, `app/icon.png` and `app/apple-icon.png` under the same names: no code changes needed.
+- On a phone where StoQ is already installed, the home-screen icon and name update when the phone next checks the manifest (Android), or after removing and re-adding it (iPhone).
+- Screenshots: `docs/screenshots/brand`. Where each file is used: `DECISIONS.md`, entry 111.
+- Live: https://techentr-stock-inventory-tracker.vercel.app
