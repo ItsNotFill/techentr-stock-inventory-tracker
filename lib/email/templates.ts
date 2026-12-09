@@ -6,7 +6,17 @@ import { formatMoney, formatQty, toDecimal } from "@/lib/units";
  * Pure, so they can be tested and previewed. Colours are inline hex values:
  * mail programs cannot read the app's CSS tokens. They mirror app/globals.css
  * (primary #2E7D4F, destructive #A32D2D, text #1F2A22, muted #5C5A52).
+ * The StoQ logo sits at the top, from the app's own address: mail programs
+ * need an absolute URL (DECISIONS.md 111).
  */
+
+/** public/brand/stoq-logo.png is 800 x 257; shown 128 x 41, never stretched. */
+const LOGO = { path: "/brand/stoq-logo.png", width: 128, height: 41 };
+
+/** The logo's absolute URL for an e-mail: the app's address plus the file. */
+export function logoUrl(appUrl: string): string {
+  return `${appUrl.replace(/\/$/, "")}${LOGO.path}`;
+}
 
 const COLORS = { primary: "#2E7D4F", danger: "#A32D2D", text: "#1F2A22", muted: "#5C5A52", border: "#D9D4C7", page: "#F7F5F0" };
 
@@ -42,10 +52,11 @@ export function escapeHtml(text: string): string {
 function page(title: string, body: string, appUrl: string): string {
   return `<!doctype html><html><body style="margin:0;padding:24px;background:${COLORS.page};font-family:Arial,Helvetica,sans-serif;color:${COLORS.text}">
 <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid ${COLORS.border};border-radius:8px;padding:24px">
+<img src="${escapeHtml(logoUrl(appUrl))}" width="${LOGO.width}" height="${LOGO.height}" alt="StoQ" style="display:block;width:${LOGO.width}px;height:${LOGO.height}px;border:0;margin:0 0 24px">
 <h1 style="font-size:20px;margin:0 0 16px">${escapeHtml(title)}</h1>
 ${body}
 <p style="margin:24px 0 0"><a href="${escapeHtml(appUrl)}" style="display:inline-block;background:${COLORS.primary};color:#FFFFFF;text-decoration:none;padding:10px 16px;border-radius:6px">Open the app</a></p>
-<p style="margin:16px 0 0;font-size:12px;color:${COLORS.muted}">Owners can turn these e-mails off in Settings.</p>
+<p style="margin:16px 0 0;font-size:12px;color:${COLORS.muted}">Sent by StoQ. Owners can turn these e-mails off in Settings.</p>
 </div></body></html>`;
 }
 

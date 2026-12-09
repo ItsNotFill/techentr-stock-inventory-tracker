@@ -14,11 +14,23 @@ export function emailConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 }
 
+/** The sender's display name (DECISIONS.md 111). */
+export const SENDER_NAME = "StoQ";
+
+/**
+ * The From header: always "StoQ <address>". EMAIL_FROM may be a bare address
+ * or already carry a name ("Stock <stock@example.com>"); only the address is kept.
+ */
+export function fromHeader(emailFrom: string): string {
+  const address = emailFrom.match(/<([^<>]+)>\s*$/)?.[1] ?? emailFrom;
+  return `${SENDER_NAME} <${address.trim()}>`;
+}
+
 /** The sender for this deployment, or null when e-mail is not set up yet. */
 export function defaultSender(): EmailSender | null {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
-  return apiKey && from ? resendSender(apiKey, from) : null;
+  return apiKey && from ? resendSender(apiKey, fromHeader(from)) : null;
 }
 
 export function resendSender(apiKey: string, from: string): EmailSender {

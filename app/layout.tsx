@@ -16,10 +16,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Restaurant Inventory", template: "%s · Restaurant Inventory" },
-  description: "Stock, recipes and unexplained usage for restaurants",
-  applicationName: "Restaurant Inventory",
-  appleWebApp: { capable: true, title: "Inventory", statusBarStyle: "default" },
+  title: { default: "StoQ", template: "%s · StoQ" },
+  description: "Stock control for restaurants",
+  applicationName: "StoQ",
+  appleWebApp: { capable: true, title: "StoQ", statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };
 

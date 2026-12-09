@@ -7,9 +7,9 @@ import type { MetadataRoute } from "next";
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Restaurant Inventory",
-    short_name: "Inventory",
-    description: "Stock, recipes and unexplained usage for restaurants",
+    name: "StoQ",
+    short_name: "StoQ",
+    description: "Stock control for restaurants",
     id: "/",
     // Signed-out visitors are sent on to /login by proxy.ts.
     start_url: "/dashboard",
