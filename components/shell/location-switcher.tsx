@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, ChevronsUpDown, Store } from "lucide-react";
+import { Check, ChevronsUpDown } from "lucide-react";
+import { StoqMark } from "@/components/brand/stoq-logo";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,9 +47,8 @@ export function LocationSwitcher({
             : "hover:bg-muted focus-visible:outline-ring",
         )}
       >
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-          <Store className="size-5" aria-hidden />
-        </span>
+        {/* The top bar shows the StoQ mark; the sidebar has the full logo above the switcher. */}
+        {dark ? null : <StoqMark height={32} />}
         <span className="min-w-0 flex-1">
           <span className={cn("block truncate text-sm font-semibold", dark && "text-sidebar-title")}>
             {current?.locationName}

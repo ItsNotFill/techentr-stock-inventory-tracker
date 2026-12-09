@@ -1,5 +1,6 @@
-import { LogOut, Store } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { signOut } from "@/app/(auth)/actions";
+import { StoqMark } from "@/components/brand/stoq-logo";
 import { Button } from "@/components/ui/button";
 import { getMyLocations, requireMembership } from "@/lib/auth/membership";
 import { ROLE_LABELS } from "@/lib/auth/roles";
@@ -29,9 +30,7 @@ export async function BNav() {
             />
           ) : (
             <div className="flex min-w-0 items-center gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <Store className="size-5" aria-hidden />
-              </span>
+              <StoqMark height={32} />
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">{membership.locationName}</p>
                 <p className="text-xs text-muted-foreground">{ROLE_LABELS[membership.role]}</p>

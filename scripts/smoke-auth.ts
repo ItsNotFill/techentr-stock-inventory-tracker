@@ -65,7 +65,7 @@ async function main() {
     const cookie = [...jar].map(([name, value]) => `${name}=${value}`).join("; ");
 
     const home = await get("/");
-    check("landing page is public", home.status === 200 && home.body.includes("Restaurant Inventory"));
+    check("landing page is public", home.status === 200 && home.body.includes("StoQ"));
 
     const signedOut = await get("/dashboard");
     check("signed-out /dashboard redirects to /login", signedOut.status === 307 && signedOut.location.endsWith("/login"), `${signedOut.status} ${signedOut.location}`);

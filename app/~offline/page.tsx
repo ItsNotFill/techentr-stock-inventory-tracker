@@ -1,5 +1,6 @@
-import { Store, WifiOff } from "lucide-react";
+import { WifiOff } from "lucide-react";
 import type { Metadata } from "next";
+import { StoqLogo } from "@/components/brand/stoq-logo";
 import { TryAgainButton } from "@/components/pwa/try-again-button";
 
 export const metadata: Metadata = { title: "Offline" };
@@ -13,12 +14,8 @@ export default function OfflinePage() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center px-4 py-10">
       <div className="flex w-full max-w-sm flex-col items-center gap-6 text-center">
-        <span className="flex items-center gap-2 text-lg font-semibold">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Store className="size-5" aria-hidden />
-          </span>
-          Restaurant Inventory
-        </span>
+        {/* unoptimized: the file itself, precached, not the image optimiser (no network here). */}
+        <StoqLogo width={176} unoptimized className="my-3" />
         <div className="flex w-full flex-col items-center gap-3 rounded-lg border border-border bg-card p-6 shadow-sm">
           <span className="flex size-12 items-center justify-center rounded-full bg-warning text-warning-foreground">
             <WifiOff className="size-6" aria-hidden />

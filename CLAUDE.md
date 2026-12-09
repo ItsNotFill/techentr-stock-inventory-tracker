@@ -2,7 +2,7 @@
 
 ## Project summary
 
-Restaurant inventory MVP: a responsive web app, installable as a PWA.
+StoQ ("stock control for restaurants"), a restaurant inventory MVP: a responsive web app, installable as a PWA. Brand files and where each is used: `DECISIONS.md`, entry 111.
 It turns POS sales into ingredient usage through recipes, then compares that theoretical stock with what staff count on the shelf.
 The gap, shown in units and euros as "unexplained usage", is the product.
 Users are the owner (money and reports), the manager (recipes, imports, approving counts) and staff (counting, deliveries, waste on a phone).

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dayKey, isoWeekKey, lowStockSignature } from "@/lib/email/periods";
-import { escapeHtml, lowStockEmail, weeklySummaryEmail, type WeeklySummaryData } from "@/lib/email/templates";
+import { fromHeader } from "@/lib/email/send";
+import { escapeHtml, logoUrl, lowStockEmail, weeklySummaryEmail, type WeeklySummaryData } from "@/lib/email/templates";
 
 describe("e-mail periods", () => {
   it("names ISO weeks in the restaurant's timezone, across the turn of the year", () => {
@@ -79,5 +80,25 @@ describe("the low-stock alert", () => {
     });
     expect(email.subject).toBe("Pizzeria Demo: 2 ingredients are low");
     expect(email.text).toContain("- Pizza box: 40 units (reorder at 100 units)");
+  });
+});
+
+describe("the StoQ brand in e-mails", () => {
+  it("puts the logo at the top from an absolute URL, at its own aspect ratio", () => {
+    for (const { html } of [weeklySummaryEmail(week()), lowStockEmail({ restaurantName: "Pizzeria Demo", appUrl: "https://example.com/", items: [] })]) {
+      const img = html.match(/<img [^>]*>/)?.[0] ?? "";
+      expect(img).toContain('src="https://example.com/brand/stoq-logo.png"');
+      expect(img).toContain('alt="StoQ"');
+      // public/brand/stoq-logo.png is 800 x 257.
+      expect(img).toContain('width="128" height="41"');
+      expect(html.indexOf("<img")).toBeLessThan(html.indexOf("<h1"));
+    }
+    expect(logoUrl("https://app.example.com")).toBe("https://app.example.com/brand/stoq-logo.png");
+  });
+
+  it("always sends as StoQ, keeping only the address from EMAIL_FROM", () => {
+    expect(fromHeader("stock@mail.example.com")).toBe("StoQ <stock@mail.example.com>");
+    expect(fromHeader("Inventory <stock@mail.example.com>")).toBe("StoQ <stock@mail.example.com>");
+    expect(fromHeader(" stock@mail.example.com ")).toBe("StoQ <stock@mail.example.com>");
   });
 });

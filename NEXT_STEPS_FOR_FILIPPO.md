@@ -37,7 +37,7 @@ To reset the passwords: `npm run team:accounts -- <password>`; to start the rest
 5. **Count.** Log in as staff (on a phone if you can), open **Count**, **Start a count** and type what is on the shelf, by pack or by kg. Each figure saves when you leave the field; **Submit count** at the bottom. Then log in as manager: the count waits under **Count** for approval. Reject it with a note so the demo numbers stay as they are.
 6. **Unexplained usage.** Open **Unexplained usage**, then the count of 16 Nov. Mozzarella should have been 2,400 g, the count found 1,900 g: **−500 g, −€4.00** that no sale, delivery or waste explains. That gap, per ingredient and in euros, is the product.
 7. **Deliveries and waste (staff, on a phone).** As staff, **Deliveries**: pick an ingredient, the pack ("Bag 1 kg") and how many, **Log delivery**; stock goes up at once. **Waste** works the same way with a reason (expired, dropped, burnt). Both show in an ingredient's **Stock history** (owners and managers: Ingredients, open one, **Stock history**), with the stock after every movement.
-8. **Dashboard and the app on your phone.** The dashboard shows what is low, the last import and the last count's unexplained usage with the five biggest losses. On a phone, "Install app" (Android) or "Add to Home Screen" (iPhone) puts **Inventory** on the home screen; screens you opened before still open without signal.
+8. **Dashboard and the app on your phone.** The dashboard shows what is low, the last import and the last count's unexplained usage with the five biggest losses. On a phone, "Install app" (Android) or "Add to Home Screen" (iPhone) puts **StoQ** on the home screen; screens you opened before still open without signal.
 
 ## Waiting on you
 
@@ -82,7 +82,7 @@ Stage 5's done check is "a staff member can log a delivery from a phone home-scr
 2. Install it:
    - **Android (Chrome):** menu (⋮), then **Install app** (or **Add to Home screen**).
    - **iPhone (Safari):** Share button, then **Add to Home Screen**, then **Add**.
-3. Close the browser. Open **Inventory** from the home screen. It should open full screen, without the browser's address bar.
+3. Close the browser. Open **StoQ** from the home screen. It should open full screen, without the browser's address bar.
 4. Log in as `staff@pizzeria-demo.example.com` (password in `.env.seed.local`).
 5. Tap **Deliveries**, pick **Mozzarella**, keep "Bag 1 kg", type **1**, tap **Log delivery**. You should see "Delivery logged: 1 item added to stock." and the delivery under "Recent deliveries".
 6. So the demo numbers stay the same: tap **Waste**, pick Mozzarella, **1** × Bag 1 kg, reason **Other**, note "install test", **Log waste**.
@@ -97,7 +97,7 @@ The AI tasks read photos (POS screenshots, end-of-day reports, supplier invoices
 
 1. Go to <https://console.anthropic.com> and log in (or create an account).
 2. Open **Settings**, then **Billing**, and add a small amount of credit (5 euros is plenty for building and testing: one photo costs cents).
-3. Open **API keys**, click **Create Key**, name it `restaurant-inventory`, and copy the key. It starts with `sk-ant-` and is shown only once.
+3. Open **API keys**, click **Create Key**, name it `stoq`, and copy the key. It starts with `sk-ant-` and is shown only once.
 4. Open `.env.local` in the project folder and paste the key after `ANTHROPIC_API_KEY=` on that line. Save. Do not put it anywhere else in the project.
 5. In Vercel: **Settings**, **Environment Variables**, add `ANTHROPIC_API_KEY` with the same value (Production ticked), then redeploy with "Use existing Build Cache" unticked.
 6. Start a new session and say the key is there. The parked tasks are listed in `PROGRESS.md` under "AI onboarding", "Sales by photo" and "Restock by invoice photo".
@@ -112,7 +112,7 @@ The app can send the weekly owner summary (Mondays) and the low-stock alert (dai
 4. Make a secret for the scheduled jobs: in the terminal run `openssl rand -hex 32` and copy the result.
 5. In Vercel: **Settings** → **Environment Variables**, Production ticked, add:
    - `RESEND_API_KEY`: the key from step 3;
-   - `EMAIL_FROM`: the sender on your verified domain, for example `Inventory <stock@mail.yourdomain.com>`;
+   - `EMAIL_FROM`: the sender on your verified domain, for example `stock@mail.yourdomain.com` (the app sends as "StoQ <address>" itself);
    - `CRON_SECRET`: the value from step 4. Vercel sends it with every scheduled call; the app refuses calls without it.
    Then redeploy (**Deployments**, the latest one, **Redeploy**).
 6. Optional, to try it locally: put the same three lines in `.env.local`.
@@ -252,3 +252,11 @@ The demo restaurant already holds the worked example from the spec: opening stoc
 - Checked: 326 tests, typecheck, lint, e2e for the A/B tasks, owner charts and the photo import; reviewer OK.
 - Different from the plan: no Claude API for receipts (DECISIONS 110). The photo reader downloads about 5 MB the first time, so it needs a connection.
 - Live: https://techentr-stock-inventory-tracker.vercel.app once stage 9 is merged into `main`.
+
+## Brand: StoQ (9 Dec)
+
+- The app is called StoQ everywhere users see it: home-screen name, tab titles, landing, login, sign-up, offline screen, e-mails (sent as "StoQ <address>"; `EMAIL_FROM` now only needs the address).
+- Logo files were made from your two WhatsApp images (now `docs/brand/stoq-original-*.jpeg`) by `docs/brand/make-brand.py`. If you get finished artwork, drop it into `public/brand/`, `public/icons/`, `app/icon.png` and `app/apple-icon.png` under the same names: no code changes needed.
+- On a phone where StoQ is already installed, the home-screen icon and name update when the phone next checks the manifest (Android), or after removing and re-adding it (iPhone).
+- Screenshots: `docs/screenshots/brand`. Where each file is used: `DECISIONS.md`, entry 111.
+- Live: https://techentr-stock-inventory-tracker.vercel.app

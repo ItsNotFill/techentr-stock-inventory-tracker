@@ -1,4 +1,4 @@
-# Restaurant Inventory App — MVP System Design
+# StoQ (restaurant inventory app) — MVP System Design
 
 Nov 16, 2026 · @Filippo Morini
 
