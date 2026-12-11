@@ -8,7 +8,7 @@
  *
  *   npx tsx scripts/receipts/make-receipts.ts
  *
- * Or only the pair for a live demo, in docs/receipts/demo: a report for the
+ * Or only the pair for a live demo, on one A4 page in docs/receipts/demo: a report for the
  * day of the demo (imports without a warning) and receipt 01, a day the demo
  * restaurants already have sales for (warns about counting them twice):
  *
@@ -38,7 +38,7 @@ function demoReceipt(date: TestReceipt["date"]): TestReceipt {
     dateStyle: "dmy-slash",
     time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
     decimalComma: true,
-    about: "Demo, the one that works: a day without sales yet, so it imports without a warning.",
+    about: "imports without a warning.",
     lines: [
       { kind: "item", print: "MARGHERITA", qty: 13, price: "9.50", menu: "Margherita" },
       { kind: "item", print: "DIAVOLA", qty: 8, price: "11.50", menu: "Diavola" },
@@ -63,7 +63,7 @@ function demoDate(value: string | undefined): TestReceipt["date"] {
 function html(receipt: TestReceipt): string {
   const escaped = receiptText(receipt).map((line) => line.replace(/&/g, "&amp;").replace(/</g, "&lt;")).join("\n");
   return `<div class="page"><div class="receipt" id="r${receipt.id}"><pre>${escaped}</pre></div>
-  <p class="label">Test receipt ${receipt.id}: ${receipt.about} Cut along the dashed line.</p></div>`;
+  <p class="label">Test receipt ${receipt.id}: ${receipt.about} Cut along the line.</p></div>`;
 }
 
 // font-size-adjust: 40 characters fit inside the cut line whichever of the fonts the computer has.
@@ -100,13 +100,26 @@ function answers(): string {
   return parts.join("\n");
 }
 
+/**
+ * The demo pair side by side on one A4 page, as wide as a narrow till roll
+ * (58 mm), so they look like real receipts once cut out. The labels are
+ * outside the cut line.
+ */
+const DEMO_STYLE = `
+  body { display: flex; justify-content: center; align-items: flex-start; gap: 18mm; }
+  .page { break-after: auto; gap: 4mm; }
+  .receipt { width: 58mm; padding: 4mm 2mm 7mm; border: 0.2mm solid #ccc; }
+  pre { font-size: 6.9pt; }
+  .label { font-size: 7pt; width: 58mm; margin: 0; }
+`;
+
 /** One PNG per receipt (named by `fileName`) and one PDF with all of them. */
-async function draw(receipts: TestReceipt[], out: string, pdf: string, fileName: (receipt: TestReceipt) => string) {
+async function draw(receipts: TestReceipt[], out: string, pdf: string, fileName: (receipt: TestReceipt) => string, extraStyle = "") {
   mkdirSync(out, { recursive: true });
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ deviceScaleFactor: 3 });
-    await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>${STYLE}</style></head><body>${receipts.map(html).join("")}</body></html>`);
+    await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>${STYLE}${extraStyle}</style></head><body>${receipts.map(html).join("")}</body></html>`);
     for (const receipt of receipts) {
       await page.locator(`#r${receipt.id}`).screenshot({ path: path.join(out, fileName(receipt)) });
     }
@@ -121,9 +134,9 @@ async function main() {
   const demo = args.indexOf("--demo");
   if (demo !== -1) {
     const works = demoReceipt(demoDate(args[demo + 1]));
-    const warns = { ...TEST_RECEIPTS[0], about: "Demo, the one that warns: this day already has sales, so they would count twice." };
+    const warns = { ...TEST_RECEIPTS[0], about: "warns that sales would count twice." };
     const out = path.join(OUT, "demo");
-    await draw([works, warns], out, "demo-receipts-to-print.pdf", (receipt) => (receipt === works ? "1-works.png" : "2-warns.png"));
+    await draw([works, warns], out, "demo-receipts-to-print.pdf", (receipt) => (receipt === works ? "1-works.png" : "2-warns.png"), DEMO_STYLE);
     console.log(`Wrote the demo pair to ${path.relative(process.cwd(), out)}`);
     return;
   }
