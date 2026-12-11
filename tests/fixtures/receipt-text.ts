@@ -103,7 +103,7 @@ export function receiptText(receipt: TestReceipt): string[] {
     center(receipt.till),
     rule("="),
     center(receipt.layout === "two-line" ? "END OF DAY REPORT" : "Z REPORT / CHIUSURA GIORNALIERA"),
-    ...row(`N. ${number}`, `${dateText(receipt)} 23:4${Number(receipt.id) % 10}`),
+    ...row(`N. ${number}`, `${dateText(receipt)} ${receipt.time ?? `23:4${Number(receipt.id) % 10}`}`),
     rule("="),
   ];
   if (receipt.totalsOnly) {

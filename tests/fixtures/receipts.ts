@@ -29,6 +29,8 @@ export type TestReceipt = {
   date: { year: number; month: number; day: number };
   /** "07/12/2026" or "2026-12-07" or "07.12.26". */
   dateStyle: "dmy-slash" | "iso" | "dmy-dot-short";
+  /** The time printed next to the date ("14:05"); left out: around 23:40. */
+  time?: string;
   decimalComma: boolean;
   lines: ReceiptLine[];
   /** Only totals and payment types, no items: the app must say it cannot use it. */
